@@ -1,0 +1,104 @@
+import type { UIMessage } from '@ai-sdk/react';
+import { Button, ContextMenu, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import {
+  background,
+  buttonStyle,
+  cornerRadius,
+  frame,
+  foregroundStyle,
+  font,
+  padding,
+  resizable,
+} from '@expo/ui/swift-ui/modifiers';
+import * as Clipboard from 'expo-clipboard';
+import { useColorScheme, useWindowDimensions } from 'react-native';
+
+export function MessageBubble({
+  message,
+  onCopySelective,
+}: {
+  message: UIMessage;
+  onCopySelective: (text: string) => void;
+}) {
+  const isUser = message.role === 'user';
+  const { fontScale } = useWindowDimensions();
+  const colorScheme = useColorScheme();
+  const aiBubbleBg = colorScheme === 'dark' ? '#3A3A3C' : '#E5E5EA';
+  const aiBubbleText = colorScheme === 'dark' ? '#FFFFFF' : '#000000';
+
+  const getTextContent = (): string => {
+    return message.parts
+      .filter((part): part is Extract<typeof part, { type: 'text' }> => part.type === 'text')
+      .map((part) => part.text)
+      .join('\n');
+  };
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(getTextContent());
+  };
+
+  return (
+    <HStack spacing={0} alignment="center">
+      {isUser && <Spacer />}
+      <ContextMenu>
+        <ContextMenu.Trigger>
+          <VStack
+            spacing={4}
+            alignment="leading"
+            modifiers={[
+              padding({ all: 12 }),
+              background(isUser ? '#007AFF' : aiBubbleBg),
+              cornerRadius(18),
+              frame({}),
+            ]}
+          >
+            {message.parts.map((part, i) => {
+              if (part.type === 'text') {
+                return (
+                  <Text
+                    // biome-ignore lint/suspicious/noArrayIndexKey: parts are ordered, index is stable within a message
+                    key={`${message.id}-text-${i}`}
+                    markdownEnabled
+                    modifiers={[
+                      foregroundStyle({ type: 'color', color: isUser ? 'white' : aiBubbleText }),
+                      font({ size: Math.round(16 * fontScale) }),
+                    ]}
+                  >
+                    {part.text.replace(/\n+$/, '')}
+                  </Text>
+                );
+              }
+              if (part.type === 'file') {
+                if (!part.url) {
+                  return null;
+                }
+                return (
+                  <Image
+                    // biome-ignore lint/suspicious/noArrayIndexKey: parts are ordered, index is stable within a message
+                    key={`${message.id}-file-${i}`}
+                    uiImage={part.url}
+                    modifiers={[resizable(), frame({ width: 60, height: 60 }), cornerRadius(8)]}
+                  />
+                );
+              }
+              return null;
+            })}
+          </VStack>
+        </ContextMenu.Trigger>
+        <ContextMenu.Items>
+          <Button systemImage="doc.on.doc" onPress={handleCopy} modifiers={[buttonStyle('plain')]}>
+            <Text>Copy</Text>
+          </Button>
+          <Button
+            systemImage="text.cursor"
+            onPress={() => onCopySelective(getTextContent())}
+            modifiers={[buttonStyle('plain')]}
+          >
+            <Text>Copy Selective</Text>
+          </Button>
+        </ContextMenu.Items>
+      </ContextMenu>
+      {!isUser && <Spacer />}
+    </HStack>
+  );
+}

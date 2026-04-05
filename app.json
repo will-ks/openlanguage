@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.open-ios-ai"
     },
     "android": {
       "adaptiveIcon": {
@@ -37,6 +38,16 @@
           "dark": {
             "backgroundColor": "#000000"
           }
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to attach images to messages.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to take photos for messages."
         }
       ]
     ],

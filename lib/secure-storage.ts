@@ -1,0 +1,60 @@
+import * as SecureStore from 'expo-secure-store';
+
+export type ProviderId = 'openrouter' | 'openai' | 'zhipu' | 'minimax';
+
+const API_KEY_NAMES: Record<ProviderId, string> = {
+  openrouter: 'openrouter_api_key',
+  openai: 'openai_api_key',
+  zhipu: 'zhipu_api_key',
+  minimax: 'minimax_api_key',
+};
+
+const SELECTED_PROVIDER_KEY = 'selected_provider';
+
+export async function saveApiKey(provider: ProviderId, key: string): Promise<void> {
+  await SecureStore.setItemAsync(API_KEY_NAMES[provider], key);
+}
+
+export async function getApiKey(provider: ProviderId): Promise<string | null> {
+  return await SecureStore.getItemAsync(API_KEY_NAMES[provider]);
+}
+
+export async function deleteApiKey(provider: ProviderId): Promise<void> {
+  await SecureStore.deleteItemAsync(API_KEY_NAMES[provider]);
+}
+
+export async function hasApiKey(provider: ProviderId): Promise<boolean> {
+  const key = await getApiKey(provider);
+  return key !== null;
+}
+
+export async function setSelectedProvider(provider: ProviderId): Promise<void> {
+  await SecureStore.setItemAsync(SELECTED_PROVIDER_KEY, provider);
+}
+
+export async function getSelectedProvider(): Promise<ProviderId> {
+  const provider = await SecureStore.getItemAsync(SELECTED_PROVIDER_KEY);
+  return (provider as ProviderId) || 'openrouter';
+}
+
+export const ALL_PROVIDER_IDS: ProviderId[] = ['openrouter', 'openai', 'zhipu', 'minimax'];
+
+export async function hasAnyApiKey(): Promise<boolean> {
+  for (const provider of ALL_PROVIDER_IDS) {
+    const has = await hasApiKey(provider);
+    if (has) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const DEFAULT_MODEL_KEY = 'default_model_id';
+
+export async function getDefaultModelId(): Promise<string | null> {
+  return await SecureStore.getItemAsync(DEFAULT_MODEL_KEY);
+}
+
+export async function setDefaultModelId(id: string): Promise<void> {
+  await SecureStore.setItemAsync(DEFAULT_MODEL_KEY, id);
+}

@@ -1,98 +1,244 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import {
+  Button,
+  Host,
+  HStack,
+  Image,
+  List,
+  ListForEach,
+  Section,
+  Spacer,
+  Text,
+  VStack,
+} from '@expo/ui/swift-ui';
+import { buttonStyle, font, foregroundStyle, frame, listStyle } from '@expo/ui/swift-ui/modifiers';
+import { useFocusEffect } from '@react-navigation/native';
+import { type RelativePathString, router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useEffect, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
+import {
+  type ChatWithLastMessage,
+  createChat,
+  deleteChat,
+  getChatsWithLastMessage,
+} from '@/db/queries';
+import { onChatUpdated } from '@/lib/chat-events';
+import type { ModelOption } from '@/lib/models';
+import { getAllModels } from '@/lib/models';
+import { getDefaultModelId, hasAnyApiKey, hasApiKey } from '@/lib/secure-storage';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+function getMessagePreview(partsJson: string | undefined | null): string {
+  if (!partsJson) {
+    return 'New Chat';
+  }
+  try {
+    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>;
+    const textPart = parts.find((p) => p.type === 'text');
+    let text = textPart?.text?.replace(/\n/g, ' ').trim() || 'Attachment';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+    if (text.length > 100) {
+      text = `${text.substring(0, 97)}…`;
+    }
+    return text;
+  } catch {
+    return 'New Chat';
+  }
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+export default function ChatListScreen() {
+  const db = useSQLiteContext();
+  const [chats, setChats] = useState<ChatWithLastMessage[]>([]);
+  const [models, setModels] = useState<ModelOption[]>([]);
+  const [hasProviders, setHasProviders] = useState(true);
+  const { fontScale } = useWindowDimensions();
+
+  const loadChats = useCallback(async () => {
+    const [result, allModels, anyKey] = await Promise.all([
+      getChatsWithLastMessage(db),
+      getAllModels(db),
+      hasAnyApiKey(),
+    ]);
+    setChats(result);
+    setModels(allModels);
+    setHasProviders(anyKey);
+  }, [db]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadChats();
+    }, [loadChats]),
+  );
+
+  useEffect(() => {
+    const unsubscribe = onChatUpdated(() => {
+      void loadChats();
+    });
+    return unsubscribe;
+  }, [loadChats]);
+
+  const handleNewChat = useCallback(async () => {
+    const saved = await getDefaultModelId();
+    if (saved) {
+      const model = models.find((m) => m.id === saved);
+      if (model && (await hasApiKey(model.providerId))) {
+        const id = await createChat(db, 'New Chat', saved);
+        router.push(`/chat/${id}` as RelativePathString);
+        return;
+      }
+    }
+    let chosen = '';
+    for (const m of models) {
+      if (await hasApiKey(m.providerId)) {
+        chosen = m.id;
+        break;
+      }
+    }
+    if (!chosen) {
+      return;
+    }
+    const id = await createChat(db, 'New Chat', chosen);
+    router.push(`/chat/${id}` as RelativePathString);
+  }, [db, models]);
+
+  const handleDeleteChats = useCallback(
+    async (indices: number[]) => {
+      const idsToDelete = indices.map((i) => chats[i].id);
+      await Promise.all(idsToDelete.map((id) => deleteChat(db, id)));
+      await loadChats();
+    },
+    [db, chats, loadChats],
+  );
+
+  const formatTime = (timestamp: number): string => {
+    const now = Math.floor(Date.now() / 1000);
+    const diff = now - timestamp;
+    if (diff < 60) {
+      return 'Just now';
+    }
+    if (diff < 3600) {
+      return `${Math.floor(diff / 60)}m ago`;
+    }
+    if (diff < 86400) {
+      return `${Math.floor(diff / 3600)}h ago`;
+    }
+    if (diff < 604800) {
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+    return new Date(timestamp * 1000).toLocaleDateString();
+  };
+
+  if (!hasProviders) {
+    return (
+      <Host style={{ flex: 1 }} useViewportSizeMeasurement>
+        <List modifiers={[listStyle('insetGrouped')]}>
+          <Section
+            footer={
+              <Text
+                modifiers={[
+                  foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                  frame({ maxWidth: Number.MAX_SAFE_INTEGER, alignment: 'center' }),
+                ]}
+              >
+                Add an API key to start chatting with AI models
+              </Text>
+            }
+          >
+            <VStack
+              spacing={12}
+              alignment="center"
+              modifiers={[frame({ maxWidth: Number.MAX_SAFE_INTEGER, alignment: 'center' })]}
+            >
+              <Image systemName="exclamationmark.triangle" size={40} color="#FF9500" />
+              <Text modifiers={[font({ weight: 'semibold' })]}>No providers have been set up.</Text>
+              <Button
+                label="Set one up now"
+                onPress={() => router.navigate('/settings')}
+                modifiers={[buttonStyle('borderedProminent')]}
+              />
+            </VStack>
+          </Section>
+        </List>
+      </Host>
+    );
+  }
+
+  return (
+    <Host style={{ flex: 1 }} useViewportSizeMeasurement>
+      <List modifiers={[listStyle('insetGrouped')]}>
+        <Section>
+          <Button onPress={handleNewChat} modifiers={[]}>
+            <HStack
+              spacing={12}
+              alignment="center"
+              modifiers={[frame({ maxWidth: Number.MAX_SAFE_INTEGER, alignment: 'center' })]}
+            >
+              <Image systemName="plus.circle.fill" size={28} color="#007AFF" />
+              <Text
+                modifiers={[
+                  font({ weight: 'semibold' }),
+                  foregroundStyle({ type: 'color', color: '#007AFF' }),
+                ]}
+              >
+                New Chat
+              </Text>
+            </HStack>
+          </Button>
+        </Section>
+
+        <Section
+          title="Conversations"
+          footer={
+            chats.length === 0 ? (
+              <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+                No conversations yet. Tap the button above to start one.
+              </Text>
+            ) : undefined
+          }
+        >
+          <ListForEach onDelete={handleDeleteChats}>
+            {chats.map((chat) => {
+              const model = models.find((m) => m.id === chat.model);
+              return (
+                <Button
+                  key={chat.id}
+                  onPress={() => router.push(`/chat/${chat.id}` as RelativePathString)}
+                  modifiers={[buttonStyle('plain')]}
+                >
+                  <HStack spacing={12} alignment="center">
+                    <Image systemName="bubble.left" size={20} color="#8E8E93" />
+                    <VStack spacing={2} alignment="leading">
+                      <Text
+                        modifiers={[font({ weight: 'medium', size: Math.round(17 * fontScale) })]}
+                      >
+                        {getMessagePreview(chat.last_message_parts)}
+                      </Text>
+                      <HStack spacing={4}>
+                        <Text
+                          modifiers={[
+                            font({ size: Math.round(13 * fontScale) }),
+                            foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                          ]}
+                        >
+                          {model?.name ?? chat.model}
+                        </Text>
+                        <Text
+                          modifiers={[
+                            font({ size: Math.round(13 * fontScale) }),
+                            foregroundStyle({ type: 'hierarchical', style: 'tertiary' }),
+                          ]}
+                        >
+                          · {formatTime(chat.updated_at)}
+                        </Text>
+                      </HStack>
+                    </VStack>
+                    <Spacer />
+                  </HStack>
+                </Button>
+              );
+            })}
+          </ListForEach>
+        </Section>
+      </List>
+    </Host>
+  );
+}

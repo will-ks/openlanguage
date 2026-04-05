@@ -1,0 +1,121 @@
+import { fetch as expoFetch } from 'expo/fetch';
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { getCachedModelById, getCachedModels, replaceCachedModels } from '@/db/queries';
+import type { ProviderId } from './secure-storage';
+
+export interface ModelOption {
+  id: string;
+  name: string;
+  provider: string;
+  providerId: ProviderId;
+}
+
+const PROVIDER_MODEL_ENDPOINTS: Record<
+  ProviderId,
+  { url: string; authHeader: 'Authorization' | 'x-api-key' }
+> = {
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1/models',
+    authHeader: 'Authorization',
+  },
+  openai: {
+    url: 'https://api.openai.com/v1/models',
+    authHeader: 'Authorization',
+  },
+  zhipu: {
+    url: 'https://open.bigmodel.cn/api/paas/v4/models',
+    authHeader: 'Authorization',
+  },
+  minimax: {
+    url: 'https://api.minimax.io/v1/models',
+    authHeader: 'Authorization',
+  },
+};
+
+interface RawModelResponse {
+  id: string;
+  name?: string;
+  // biome-ignore lint/style/useNamingConvention: external API field
+  owned_by?: string;
+}
+
+interface ModelsListResponse {
+  data?: RawModelResponse[];
+}
+
+async function fetchModelsFromApi(providerId: ProviderId, apiKey: string): Promise<ModelOption[]> {
+  const config = PROVIDER_MODEL_ENDPOINTS[providerId];
+  const response = await expoFetch(config.url, {
+    method: 'GET',
+    headers: {
+      [config.authHeader]: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Failed to fetch models from ${providerId}: ${response.status} ${body}`);
+  }
+
+  const json = (await response.json()) as ModelsListResponse;
+
+  if (!(json.data && Array.isArray(json.data))) {
+    throw new Error(`Unexpected response format from ${providerId} models API`);
+  }
+
+  return json.data.map((model) => ({
+    id: model.id,
+    name: model.name ?? model.id,
+    provider: model.owned_by ?? providerId,
+    providerId,
+  }));
+}
+
+export async function fetchAndCacheModels(
+  db: SQLiteDatabase,
+  providerId: ProviderId,
+  apiKey: string,
+): Promise<ModelOption[]> {
+  const models = await fetchModelsFromApi(providerId, apiKey);
+
+  await replaceCachedModels(
+    db,
+    providerId,
+    models.map((m) => ({
+      id: m.id,
+      name: m.name,
+      provider: m.provider,
+      // biome-ignore lint/style/useNamingConvention: DB column name
+      provider_id: m.providerId,
+    })),
+  );
+
+  return models;
+}
+
+export async function getAllModels(db: SQLiteDatabase): Promise<ModelOption[]> {
+  const rows = await getCachedModels(db);
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    provider: row.provider,
+    providerId: row.provider_id as ProviderId,
+  }));
+}
+
+export async function getModelById(
+  db: SQLiteDatabase,
+  id: string,
+): Promise<ModelOption | undefined> {
+  const row = await getCachedModelById(db, id);
+  if (!row) {
+    return;
+  }
+  return {
+    id: row.id,
+    name: row.name,
+    provider: row.provider,
+    providerId: row.provider_id as ProviderId,
+  };
+}
