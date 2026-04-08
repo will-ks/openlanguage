@@ -79,6 +79,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     },
     onError: (err) => {
       console.error(err);
+      setSending(false);
       setMessages((prev) => prev.filter((msg) => msg.parts.length > 0));
       Alert.alert('Error', err.message || 'An unexpected error occurred.');
     },
@@ -87,7 +88,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const isBusy = sending || status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
-    if (status === 'submitted' || status === 'streaming') {
+    if (status === 'submitted' || status === 'streaming' || status === 'error') {
       setSending(false);
     }
   }, [status]);

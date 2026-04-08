@@ -6,9 +6,11 @@ import { fetch as expoFetch } from 'expo/fetch';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getModelById } from './models';
 import type { ProviderId } from './secure-storage';
-import { getApiKey } from './secure-storage';
+import { getApiKey, getBaseURL } from './secure-storage';
 
 type LanguageModelV1 = ReturnType<ReturnType<typeof createOpenAI>>;
+
+const REQUEST_TIMEOUT_MS = 30_000;
 
 const expoFetchCast = expoFetch as unknown as typeof globalThis.fetch;
 
@@ -16,21 +18,30 @@ function createProviderModel(
   providerId: ProviderId,
   apiKey: string,
   modelId: string,
+  baseURL?: string,
 ): LanguageModelV1 {
   switch (providerId) {
     case 'openrouter': {
-      const provider = createOpenRouter({ apiKey, fetch: expoFetchCast });
+      const provider = createOpenRouter({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseURL ? { baseURL } : {}),
+      });
       return provider(modelId);
     }
     case 'openai': {
-      const provider = createOpenAI({ apiKey, fetch: expoFetchCast });
+      const provider = createOpenAI({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseURL ? { baseURL } : {}),
+      });
       return provider(modelId);
     }
     case 'zhipu': {
       const provider = createOpenAICompatible({
         name: 'zhipu',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
-        baseURL: 'https://open.bigmodel.cn/api/paas/v4',
+        baseURL: baseURL || 'https://open.bigmodel.cn/api/paas/v4',
         apiKey,
         fetch: expoFetchCast,
       });
@@ -40,7 +51,7 @@ function createProviderModel(
       const provider = createOpenAICompatible({
         name: 'minimax',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
-        baseURL: 'https://api.minimax.io/v1',
+        baseURL: baseURL || 'https://api.minimax.io/v1',
         apiKey,
         fetch: expoFetchCast,
       });
@@ -60,7 +71,8 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
     throw new Error(`API key not found for ${modelOption.providerId}. Please add it in Settings.`);
   }
 
-  const model = createProviderModel(modelOption.providerId, apiKey, modelId);
+  const baseURL = (await getBaseURL(modelOption.providerId)) || undefined;
+  const model = createProviderModel(modelOption.providerId, apiKey, modelId, baseURL);
 
   return new ToolLoopAgent({
     model,
@@ -68,10 +80,10 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
   });
 }
 
-function stripFilesFromHistory(transport: DirectChatTransport): DirectChatTransport {
-  const original = transport.sendMessages.bind(transport);
+function wrapTransport(transport: DirectChatTransport): DirectChatTransport {
+  const originalSendMessages = transport.sendMessages.bind(transport);
 
-  transport.sendMessages = (options) => {
+  transport.sendMessages = async (options) => {
     const { messages, trigger, ...rest } = options;
 
     let latestUserMessageId: string | undefined;
@@ -92,10 +104,47 @@ function stripFilesFromHistory(transport: DirectChatTransport): DirectChatTransp
       return msg;
     });
 
-    return original({ messages: filtered, trigger, ...rest });
+    const stream = await originalSendMessages({ messages: filtered, trigger, ...rest });
+
+    return createTimeoutStream(stream);
   };
 
   return transport;
+}
+
+function createTimeoutStream<T>(stream: ReadableStream<T>): ReadableStream<T> {
+  const reader = stream.getReader();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+  return new ReadableStream<T>({
+    async pull(controller) {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        controller.error(
+          new Error('Request timed out. Check your network connection and baseURL.'),
+        );
+      }, REQUEST_TIMEOUT_MS);
+
+      try {
+        const { done, value } = await reader.read();
+        clearTimeout(timeoutId);
+
+        if (done) {
+          controller.close();
+          return;
+        }
+
+        controller.enqueue(value);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        controller.error(err instanceof Error ? err : new Error(String(err)));
+      }
+    },
+    cancel() {
+      clearTimeout(timeoutId);
+      return reader.cancel();
+    },
+  });
 }
 
 export async function createTransport(
@@ -104,5 +153,5 @@ export async function createTransport(
 ): Promise<DirectChatTransport> {
   const agent = await createAgent(db, modelId);
   const transport = new DirectChatTransport({ agent });
-  return stripFilesFromHistory(transport);
+  return wrapTransport(transport);
 }

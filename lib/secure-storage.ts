@@ -9,6 +9,13 @@ const API_KEY_NAMES: Record<ProviderId, string> = {
   minimax: 'minimax_api_key',
 };
 
+const BASE_URL_NAMES: Record<ProviderId, string> = {
+  openrouter: 'openrouter_base_url',
+  openai: 'openai_base_url',
+  zhipu: 'zhipu_base_url',
+  minimax: 'minimax_base_url',
+};
+
 const SELECTED_PROVIDER_KEY = 'selected_provider';
 
 export async function saveApiKey(provider: ProviderId, key: string): Promise<void> {
@@ -57,4 +64,16 @@ export async function getDefaultModelId(): Promise<string | null> {
 
 export async function setDefaultModelId(id: string): Promise<void> {
   await SecureStore.setItemAsync(DEFAULT_MODEL_KEY, id);
+}
+
+export async function saveBaseURL(provider: ProviderId, url: string): Promise<void> {
+  await SecureStore.setItemAsync(BASE_URL_NAMES[provider], url);
+}
+
+export async function getBaseURL(provider: ProviderId): Promise<string | null> {
+  return await SecureStore.getItemAsync(BASE_URL_NAMES[provider]);
+}
+
+export async function deleteBaseURL(provider: ProviderId): Promise<void> {
+  await SecureStore.deleteItemAsync(BASE_URL_NAMES[provider]);
 }

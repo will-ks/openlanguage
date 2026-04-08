@@ -10,6 +10,7 @@ import {
   SecureField,
   Spacer,
   Text,
+  TextField,
 } from '@expo/ui/swift-ui';
 import { buttonStyle, foregroundStyle, listStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -22,10 +23,12 @@ import {
   ALL_PROVIDER_IDS,
   deleteApiKey,
   getApiKey,
+  getBaseURL,
   getDefaultModelId,
   hasApiKey,
   type ProviderId,
   saveApiKey,
+  saveBaseURL,
   setDefaultModelId,
 } from '@/lib/secure-storage';
 
@@ -42,6 +45,8 @@ export default function SettingsScreen() {
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [hasKey, setHasKey] = useState(false);
   const [maskedKey, setMaskedKey] = useState('');
+  const [savedBaseURL, setSavedBaseURL] = useState('');
+  const [baseURLInput, setBaseURLInput] = useState('');
   const [modelsLoading, setModelsLoading] = useState(false);
   const [defaultModelId, setDefaultModelIdState] = useState<string>('');
   const [allModels, setAllModels] = useState<ModelOption[]>([]);
@@ -77,6 +82,9 @@ export default function SettingsScreen() {
     } else {
       setMaskedKey('');
     }
+    const url = (await getBaseURL(selectedProvider)) ?? '';
+    setSavedBaseURL(url);
+    setBaseURLInput('');
     await loadConfiguredProviders();
   }, [selectedProvider, loadConfiguredProviders]);
 
@@ -173,6 +181,14 @@ export default function SettingsScreen() {
     Alert.alert('Removed', 'API key removed.');
   }, [selectedProvider, db]);
 
+  const handleBaseURLBlur = useCallback(async () => {
+    const urlToSave = baseURLInput.trim();
+    if (urlToSave !== savedBaseURL) {
+      await saveBaseURL(selectedProvider, urlToSave);
+      setSavedBaseURL(urlToSave);
+    }
+  }, [baseURLInput, savedBaseURL, selectedProvider]);
+
   const currentPlaceholder = PROVIDERS.find((p) => p.id === selectedProvider)?.placeholder ?? '';
 
   return (
@@ -223,6 +239,19 @@ export default function SettingsScreen() {
               modifiers={[buttonStyle('borderedProminent')]}
             />
           )}
+          <TextField
+            key={`baseurl-${selectedProvider}`}
+            defaultValue={savedBaseURL}
+            placeholder="https://api.example.com/v1 (optional)"
+            onChangeText={setBaseURLInput}
+            onChangeFocus={(focused) => {
+              if (!focused) {
+                void handleBaseURLBlur();
+              }
+            }}
+            keyboardType="url"
+            autocorrection={false}
+          />
           {hasKey &&
             (modelsLoading ? (
               <HStack spacing={8} alignment="center">
