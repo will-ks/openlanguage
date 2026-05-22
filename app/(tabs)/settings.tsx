@@ -11,11 +11,13 @@ import {
   Spacer,
   Text,
   TextField,
+  Toggle,
 } from '@expo/ui/swift-ui';
 import { buttonStyle, foregroundStyle, listStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import * as Speech from 'expo-speech';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { deleteCachedModelsByProvider } from '@/db/queries';
 import type { ModelOption } from '@/lib/models';
 import { fetchAndCacheModels, getAllModels } from '@/lib/models';
@@ -25,11 +27,15 @@ import {
   getApiKey,
   getBaseURL,
   getDefaultModelId,
+  getTtsEnabled,
+  getTtsVoice,
   hasApiKey,
   type ProviderId,
   saveApiKey,
   saveBaseURL,
   setDefaultModelId,
+  setTtsEnabled,
+  setTtsVoice,
 } from '@/lib/secure-storage';
 
 const PROVIDERS: { id: ProviderId; label: string; placeholder: string }[] = [
@@ -45,12 +51,15 @@ export default function SettingsScreen() {
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [hasKey, setHasKey] = useState(false);
   const [maskedKey, setMaskedKey] = useState('');
-  const [savedBaseURL, setSavedBaseURL] = useState('');
-  const [baseURLInput, setBaseURLInput] = useState('');
+  const [savedBaseUrl, setSavedBaseUrl] = useState('');
+  const [baseUrlInput, setBaseUrlInput] = useState('');
   const [modelsLoading, setModelsLoading] = useState(false);
   const [defaultModelId, setDefaultModelIdState] = useState<string>('');
   const [allModels, setAllModels] = useState<ModelOption[]>([]);
   const [configuredProviders, setConfiguredProviders] = useState<Set<string>>(new Set());
+  const [ttsEnabled, setTtsEnabledState] = useState(false);
+  const [ttsVoices, setTtsVoices] = useState<Speech.Voice[]>([]);
+  const [ttsVoiceId, setTtsVoiceIdState] = useState<string>('');
 
   const selectedProvider = provider as ProviderId;
 
@@ -61,15 +70,37 @@ export default function SettingsScreen() {
     setConfiguredProviders(new Set(results.filter((r) => r.has).map((r) => r.pid)));
   }, []);
 
+  const refreshAvailableVoices = useCallback(async () => {
+      const voices = await Speech.getAvailableVoicesAsync()
+      setTtsVoices(voices.filter((v) => v.language.startsWith('en-')))
+  },[])
+
   useEffect(() => {
     const loadDefaults = async () => {
-      const [savedDefault, models] = await Promise.all([getDefaultModelId(), getAllModels(db)]);
+      const [savedDefault, models, tts, savedVoiceId] = await Promise.all([
+        getDefaultModelId(),
+        getAllModels(db),
+        getTtsEnabled(),
+        getTtsVoice(),
+      ]);
       setDefaultModelIdState(savedDefault ?? '');
       setAllModels(models);
+      setTtsEnabledState(tts);
+      setTtsVoiceIdState(savedVoiceId ?? '');
+      await refreshAvailableVoices();
       await loadConfiguredProviders();
     };
     void loadDefaults();
-  }, [db, loadConfiguredProviders]);
+  }, [db, loadConfiguredProviders, refreshAvailableVoices]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void refreshAvailableVoices()
+      }
+    });
+    return () => sub.remove();
+  }, [refreshAvailableVoices]);
 
   const loadKeyStatus = useCallback(async () => {
     const exists = await hasApiKey(selectedProvider);
@@ -83,8 +114,8 @@ export default function SettingsScreen() {
       setMaskedKey('');
     }
     const url = (await getBaseURL(selectedProvider)) ?? '';
-    setSavedBaseURL(url);
-    setBaseURLInput('');
+    setSavedBaseUrl(url);
+    setBaseUrlInput('');
     await loadConfiguredProviders();
   }, [selectedProvider, loadConfiguredProviders]);
 
@@ -181,13 +212,13 @@ export default function SettingsScreen() {
     Alert.alert('Removed', 'API key removed.');
   }, [selectedProvider, db]);
 
-  const handleBaseURLBlur = useCallback(async () => {
-    const urlToSave = baseURLInput.trim();
-    if (urlToSave !== savedBaseURL) {
+  const handleBaseUrlBlur = useCallback(async () => {
+    const urlToSave = baseUrlInput.trim();
+    if (urlToSave !== savedBaseUrl) {
       await saveBaseURL(selectedProvider, urlToSave);
-      setSavedBaseURL(urlToSave);
+      setSavedBaseUrl(urlToSave);
     }
-  }, [baseURLInput, savedBaseURL, selectedProvider]);
+  }, [baseUrlInput, savedBaseUrl, selectedProvider]);
 
   const currentPlaceholder = PROVIDERS.find((p) => p.id === selectedProvider)?.placeholder ?? '';
 
@@ -241,12 +272,12 @@ export default function SettingsScreen() {
           )}
           <TextField
             key={`baseurl-${selectedProvider}`}
-            defaultValue={savedBaseURL}
+            defaultValue={savedBaseUrl}
             placeholder="https://api.example.com/v1 (optional)"
-            onChangeText={setBaseURLInput}
+            onChangeText={setBaseUrlInput}
             onChangeFocus={(focused) => {
               if (!focused) {
-                void handleBaseURLBlur();
+                void handleBaseUrlBlur();
               }
             }}
             keyboardType="url"
@@ -297,6 +328,42 @@ export default function SettingsScreen() {
             <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
               No models available. Fetch models above first.
             </Text>
+          )}
+        </Section>
+
+        <Section
+          title="Read Responses Aloud"
+          footer={
+            <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+              Automatically speak AI responses using text-to-speech
+            </Text>
+          }
+        >
+          <Toggle
+            label="Text-to-Speech"
+            systemImage="speaker.wave.2"
+            isOn={ttsEnabled}
+            onIsOnChange={async (v) => {
+              setTtsEnabledState(v);
+              await setTtsEnabled(v);
+            }}
+          />
+          {ttsEnabled && ttsVoices.length > 0 && (
+            <Picker
+              selection={ttsVoiceId}
+              onSelectionChange={async (v) => {
+                setTtsVoiceIdState(v);
+                await setTtsVoice(v);
+                Speech.speak("You have selected this voice.", { voice: v })
+              }}
+              label="Voice"
+            >
+              {ttsVoices.map((v) => (
+                <Text key={v.identifier} modifiers={[tag(v.identifier)]}>
+                  {`${v.name} (${v.language})`}
+                </Text>
+              ))}
+            </Picker>
           )}
         </Section>
 

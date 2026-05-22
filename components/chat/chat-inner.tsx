@@ -28,14 +28,16 @@ import {
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
 import * as DocumentPicker from 'expo-document-picker';
+import * as Speech from 'expo-speech';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
-import { addMessage, updateChatTitle } from '@/db/queries';
-import { emitChatUpdated } from '@/lib/chat-events';
-import type { ChatInnerProps, PendingFile } from '@/components/chat/types';
 import { MessageBubble } from '@/components/chat/message-bubble';
+import type { ChatInnerProps, PendingFile } from '@/components/chat/types';
+import { addMessage, updateChatTitle } from '@/db/queries';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
+import { emitChatUpdated } from '@/lib/chat-events';
+import { getTtsEnabled, getTtsVoice } from '@/lib/secure-storage';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
@@ -50,7 +52,11 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
 
-  const { recognizing, start: startSpeech, stop: stopSpeech } = useSpeechToText({
+  const {
+    recognizing,
+    start: startSpeech,
+    stop: stopSpeech,
+  } = useSpeechToText({
     onResult: (transcript) => {
       setInputText(transcript);
       setTextFieldKey((k) => k + 1);
@@ -84,6 +90,18 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         await updateChatTitle(db, chatId, finalTitle);
         onTitleChange(finalTitle);
       }
+
+      const ttsOn = await getTtsEnabled();
+      if (ttsOn) {
+        const textParts = message.parts
+          .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+          .map((p) => p.text)
+          .join(' ');
+        if (textParts) {
+          const voice = (await getTtsVoice()) ?? undefined;
+          Speech.speak(textParts, { voice });
+        }
+      }
     },
     onError: (err) => {
       console.error(err);
@@ -107,6 +125,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       return;
     }
 
+    await Speech.stop();
     setSending(true);
 
     const parts = [];
@@ -122,7 +141,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     emitChatUpdated();
 
     if (recognizing) {
-        stopSpeech()
+      stopSpeech();
     }
     if (pendingFiles.length > 0) {
       sendMessage({

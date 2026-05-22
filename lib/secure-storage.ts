@@ -77,3 +77,24 @@ export async function getBaseURL(provider: ProviderId): Promise<string | null> {
 export async function deleteBaseURL(provider: ProviderId): Promise<void> {
   await SecureStore.deleteItemAsync(BASE_URL_NAMES[provider]);
 }
+
+const TTS_ENABLED_KEY = 'tts_enabled';
+
+export async function getTtsEnabled(): Promise<boolean> {
+  const val = await SecureStore.getItemAsync(TTS_ENABLED_KEY);
+  return val === 'true';
+}
+
+export async function setTtsEnabled(enabled: boolean): Promise<void> {
+  await SecureStore.setItemAsync(TTS_ENABLED_KEY, enabled ? 'true' : 'false');
+}
+
+const TTS_VOICE_KEY = 'tts_voice';
+
+export async function getTtsVoice(): Promise<string | null> {
+  return await SecureStore.getItemAsync(TTS_VOICE_KEY);
+}
+
+export async function setTtsVoice(identifier: string): Promise<void> {
+  await SecureStore.setItemAsync(TTS_VOICE_KEY, identifier);
+}

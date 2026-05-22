@@ -14,7 +14,6 @@ export function useSpeechToText({ onResult }: UseSpeechToTextOptions) {
     useSpeechRecognitionEvent('start', () => setRecognizing(true));
     useSpeechRecognitionEvent('end', () => setRecognizing(false));
     useSpeechRecognitionEvent('result', (event) => {
-        console.log('speech event', event)
         const transcript = event.results[0]?.transcript ?? '';
         onResult(transcript, event.isFinal);
     });
