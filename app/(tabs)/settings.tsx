@@ -79,6 +79,13 @@ export default function SettingsScreen() {
               if (locale) {
                 setTargetLanguageState(locale);
                 await setTargetLanguage(locale);
+                const voices = await Speech.getAvailableVoicesAsync();
+                const matching = voices.filter((voice) => voice.language === locale.code);
+                if (matching.length > 0) {
+                  const first = matching[0].identifier;
+                  setTtsVoiceIdState(first);
+                  await setTtsVoice(first);
+                }
               }
             }}
             label="Target Language"
