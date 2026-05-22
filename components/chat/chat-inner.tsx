@@ -29,10 +29,11 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
+import { background as bgColor, resolveColor, secondaryBackground } from '@/constants/colors';
 import { useChatPersistence } from '@/hooks/use-chat-persistence';
 import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
@@ -40,18 +41,18 @@ import { useTextToSpeech } from '@/hooks/use-text-to-speech';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
-  const colorScheme = useColorScheme();
+  const rawScheme = useColorScheme();
+  const scheme: 'light' | 'dark' = rawScheme === 'dark' ? 'dark' : 'light';
   const { saveAssistantMessage, saveUserMessage } = useChatPersistence({
     db,
     chatId,
     initialMessages,
     onTitleChange,
   });
-  const systemFillBg = colorScheme === 'dark' ? '#2C2C2E' : '#F2F2F7';
+  const systemFillBg = resolveColor(secondaryBackground, scheme);
   const [inputText, setInputText] = useState('');
   const { pendingFiles, pickImage, takePhoto, pickDocument, removeFile, clearFiles } =
     useFileAttachments();
-  const [sending, setSending] = useState(false);
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
@@ -86,20 +87,12 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       await speakMessage(textParts);
     },
     onError: (err) => {
-      console.error(err);
-      setSending(false);
       setMessages((prev) => prev.filter((msg) => msg.parts.length > 0));
       Alert.alert('Error', err.message || 'An unexpected error occurred.');
     },
   });
 
-  const isBusy = sending || status === 'submitted' || status === 'streaming';
-
-  useEffect(() => {
-    if (status === 'submitted' || status === 'streaming' || status === 'error') {
-      setSending(false);
-    }
-  }, [status]);
+  const isBusy = status === 'submitted' || status === 'streaming';
 
   const handleSend = async () => {
     const text = inputText.trim();
@@ -108,7 +101,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     }
 
     await stopSpeaking();
-    setSending(true);
 
     const parts = [];
     for (const file of pendingFiles) {
@@ -138,7 +130,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
 
   return (
     <Host
-      style={{ flex: 1, backgroundColor: colorScheme === 'dark' ? '#000000' : '#FFFFFF' }}
+      style={{ flex: 1, backgroundColor: resolveColor(bgColor, scheme) }}
       useViewportSizeMeasurement
     >
       <VStack spacing={0} alignment="leading">
@@ -160,7 +152,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               <HStack spacing={8}>
                 <ProgressView modifiers={[controlSize('small')]} />
                 <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
-                  {isBusy && !sending ? 'Thinking...' : 'Uploading...'}
+                  Thinking...
                 </Text>
               </HStack>
             )}
@@ -288,7 +280,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                 if (status === 'submitted' || status === 'streaming') {
                   stop();
                 }
-                setSending(false);
               }}
               modifiers={[
                 buttonStyle('borderless'),

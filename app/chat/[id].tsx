@@ -51,7 +51,6 @@ function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
       transport={transport}
       initialMessages={initialMessages}
       chatId={chatId}
-      modelId={initialModelId}
       onTitleChange={onTitleChange}
     />
   );
