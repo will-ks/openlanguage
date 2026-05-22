@@ -14,9 +14,7 @@ export function useSpeechToText({ onResult }: UseSpeechToTextOptions) {
     const transcript = event.results[0]?.transcript ?? '';
     onResult(transcript, event.isFinal);
   });
-  useSpeechRecognitionEvent('error', (event) => {
-    console.warn('Speech recognition error:', event.error, event.message);
-  });
+  useSpeechRecognitionEvent('error', () => {});
 
   const start = useCallback(async () => {
     const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
