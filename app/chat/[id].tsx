@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Alert, useColorScheme, useWindowDimensions } from 'react-native';
 import { ChatInner } from '@/components/chat/chat-inner';
 import type { ChatViewProps } from '@/components/chat/types';
+import { background, resolveColor } from '@/constants/colors';
 import { deleteChat, getChat, getMessageCount, updateChatModel } from '@/db/queries';
 import { createTransport } from '@/lib/ai';
 import { loadMessagesFromDb } from '@/lib/chat-utils';
@@ -15,6 +16,17 @@ import { resolveModel } from '@/lib/model-resolution';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
 import { hasAnyApiKey, hasApiKey } from '@/lib/secure-storage';
+import { safeNumberParse } from '@/lib/validators';
+
+async function checkProviderApiKey(chatModel: ModelOption | undefined) {
+  const hasKey = chatModel ? await hasApiKey(chatModel.providerId) : false;
+  if (!hasKey) {
+    Alert.alert(
+      'Provider Removed',
+      'The provider initially used in this conversation has been removed. Switching models.',
+    );
+  }
+}
 
 function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
   const db = useSQLiteContext();
@@ -24,16 +36,21 @@ function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
 
   // Create transport and load messages
   useEffect(() => {
+    const controller = new AbortController();
     const init = async () => {
       const [msgs, t] = await Promise.all([
         loadMessagesFromDb(db, chatId),
         createTransport(db, initialModelId),
       ]);
+      if (controller.signal.aborted) {
+        return;
+      }
       setInitialMessages(msgs);
       setTransport(t);
       setReady(true);
     };
     void init();
+    return () => controller.abort();
   }, [chatId, initialModelId, db]);
 
   if (!(ready && transport)) {
@@ -63,45 +80,61 @@ export default function ChatScreen() {
   const [chatTitle, setChatTitle] = useState('Chat');
   const [models, setModels] = useState<ModelOption[]>([]);
   const { fontScale } = useWindowDimensions();
-  const colorScheme = useColorScheme();
+  const colorSchemeResult = useColorScheme();
+  const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   useEffect(() => {
+    const controller = new AbortController();
     const loadChat = async () => {
-      const chat = await getChat(db, Number(id));
-      if (!chat) {
+      const chatIdNum = safeNumberParse(id);
+      if (chatIdNum === null) {
+        return;
+      }
+
+      const chat = await getChat(db, chatIdNum);
+      if (!chat || controller.signal.aborted) {
         return;
       }
       setChatTitle(chat.title);
 
       const allModels = await getAllModels(db);
+      if (controller.signal.aborted) {
+        return;
+      }
       setModels(allModels);
 
-      const resolved = await resolveModel(chat.model, allModels, db, Number(id));
+      const resolved = await resolveModel(chat.model, allModels, db, chatIdNum);
+      if (controller.signal.aborted) {
+        return;
+      }
       setModelId(resolved.modelId);
 
       const chatModel = allModels.find((m) => m.id === chat.model);
-      const originalProviderHasApiKey = chatModel ? await hasApiKey(chatModel.providerId) : false;
-      if (!originalProviderHasApiKey) {
-        Alert.alert(
-          'Provider Removed',
-          'The provider initially used in this conversation has been removed. Switching models.',
-        );
-      }
+      await checkProviderApiKey(chatModel);
     };
     void loadChat();
+    return () => controller.abort();
   }, [id, db]);
 
   const [hasKey, setHasKey] = useState(false);
   useEffect(() => {
+    const controller = new AbortController();
     const checkApiKey = async () => {
       const anyKeyAvailable = await hasAnyApiKey();
+      if (controller.signal.aborted) {
+        return;
+      }
       setHasKey(anyKeyAvailable);
     };
     void checkApiKey();
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
     return () => {
-      const chatIdNum = Number(id);
+      const chatIdNum = safeNumberParse(id);
+      if (chatIdNum === null) {
+        return;
+      }
       void getMessageCount(db, chatIdNum).then(async (count) => {
         if (count === 0) {
           await deleteChat(db, chatIdNum);
@@ -146,6 +179,10 @@ export default function ChatScreen() {
   }
 
   const currentModelName = models.find((m) => m.id === modelId)?.name || 'Model';
+  const chatIdNum = safeNumberParse(id);
+  if (chatIdNum === null) {
+    return null;
+  }
 
   return (
     <>
@@ -154,9 +191,9 @@ export default function ChatScreen() {
           title: '',
           headerBackTitle: 'Chats',
           headerStyle: {
-            backgroundColor: colorScheme === 'dark' ? '#000000' : '#FFFFFF',
+            backgroundColor: resolveColor(background, scheme),
           },
-          contentStyle: { backgroundColor: colorScheme === 'dark' ? '#000000' : '#FFFFFF' },
+          contentStyle: { backgroundColor: resolveColor(background, scheme) },
         }}
       />
       <Stack.Toolbar placement="right">
@@ -167,7 +204,7 @@ export default function ChatScreen() {
               key={m.id}
               icon={m.id === modelId ? 'checkmark' : undefined}
               onPress={() => {
-                void updateChatModel(db, Number(id), m.id);
+                void updateChatModel(db, chatIdNum, m.id);
                 setModelId(m.id);
               }}
             >
@@ -178,7 +215,7 @@ export default function ChatScreen() {
       </Stack.Toolbar>
       <ChatView
         key={`${id}-${modelId}`}
-        chatId={Number(id)}
+        chatId={chatIdNum}
         initialModelId={modelId}
         chatTitle={chatTitle}
         onTitleChange={(title) => setChatTitle(title)}
