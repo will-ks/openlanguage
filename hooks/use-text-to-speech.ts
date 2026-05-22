@@ -1,9 +1,10 @@
 import * as Speech from 'expo-speech';
 
-import { getTargetLanguage, getTtsEnabled, getTtsVoice } from '@/lib/secure-storage';
+import { speak } from '@/lib/speech';
+import { getTtsEnabled } from '@/lib/secure-storage';
 
 export function useTextToSpeech() {
-  const speak = async (textParts: string[]) => {
+  const speakText = async (textParts: string[]) => {
     const ttsOn = await getTtsEnabled();
     if (!ttsOn) {
       return;
@@ -14,14 +15,12 @@ export function useTextToSpeech() {
       return;
     }
 
-    const voice = (await getTtsVoice()) ?? undefined;
-    const target = await getTargetLanguage();
-    await Speech.speak(text, { voice, language: target?.code });
+    await speak(text);
   };
 
   const stopSpeaking = async () => {
     await Speech.stop();
   };
 
-  return { speak, stopSpeaking };
+  return { speak: speakText, stopSpeaking };
 }

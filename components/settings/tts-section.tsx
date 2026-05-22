@@ -4,6 +4,7 @@ import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import type { Locale } from '@/constants/locales';
+import { speak } from '@/lib/speech';
 import { getTtsEnabled, getTtsVoice, setTtsEnabled, setTtsVoice } from '@/lib/secure-storage';
 
 interface TtsSectionProps {
@@ -69,7 +70,7 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
           onSelectionChange={async (v) => {
             setTtsVoiceIdState(v);
             await setTtsVoice(v);
-            Speech.speak('You have selected this voice.', { voice: v });
+            await speak('You have selected this voice.');
           }}
           label="Voice"
         >
