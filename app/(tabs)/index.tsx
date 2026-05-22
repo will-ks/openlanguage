@@ -16,6 +16,7 @@ import { type RelativePathString, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
+import { primary, secondary, warning } from '@/constants/colors';
 import {
   type ChatWithLastMessage,
   createChat,
@@ -27,23 +28,32 @@ import { resolveModel } from '@/lib/model-resolution';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
 import { hasAnyApiKey } from '@/lib/secure-storage';
+import { safeJsonParse } from '@/lib/validators';
+
+interface MessagePart {
+  type: string;
+  text?: string;
+}
+
+function isMessageParts(v: unknown): v is MessagePart[] {
+  return (
+    Array.isArray(v) &&
+    v.every((item) => typeof item === 'object' && item !== null && 'type' in item)
+  );
+}
 
 function getMessagePreview(partsJson: string | undefined | null): string {
   if (!partsJson) {
     return 'New Chat';
   }
-  try {
-    const parts = JSON.parse(partsJson) as Array<{ type: string; text?: string }>;
-    const textPart = parts.find((p) => p.type === 'text');
-    let text = textPart?.text?.replace(/\n/g, ' ').trim() || 'Attachment';
+  const parts = safeJsonParse(partsJson, isMessageParts, []);
+  const textPart = parts.find((p) => p.type === 'text');
+  let text = textPart?.text?.replace(/\n/g, ' ').trim() || 'Attachment';
 
-    if (text.length > 100) {
-      text = `${text.substring(0, 97)}…`;
-    }
-    return text;
-  } catch {
-    return 'New Chat';
+  if (text.length > 100) {
+    text = `${text.substring(0, 97)}…`;
   }
+  return text;
 }
 
 export default function ChatListScreen() {
@@ -137,7 +147,7 @@ export default function ChatListScreen() {
               alignment="center"
               modifiers={[frame({ maxWidth: Number.MAX_SAFE_INTEGER, alignment: 'center' })]}
             >
-              <Image systemName="exclamationmark.triangle" size={40} color="#FF9500" />
+              <Image systemName="exclamationmark.triangle" size={40} color={warning} />
               <Text modifiers={[font({ weight: 'semibold' })]}>No providers have been set up.</Text>
               <Button
                 label="Set one up now"
@@ -161,11 +171,11 @@ export default function ChatListScreen() {
               alignment="center"
               modifiers={[frame({ maxWidth: Number.MAX_SAFE_INTEGER, alignment: 'center' })]}
             >
-              <Image systemName="plus.circle.fill" size={28} color="#007AFF" />
+              <Image systemName="plus.circle.fill" size={28} color={primary} />
               <Text
                 modifiers={[
                   font({ weight: 'semibold' }),
-                  foregroundStyle({ type: 'color', color: '#007AFF' }),
+                  foregroundStyle({ type: 'color', color: primary }),
                 ]}
               >
                 New Chat
@@ -194,7 +204,7 @@ export default function ChatListScreen() {
                   modifiers={[buttonStyle('plain')]}
                 >
                   <HStack spacing={12} alignment="center">
-                    <Image systemName="bubble.left" size={20} color="#8E8E93" />
+                    <Image systemName="bubble.left" size={20} color={secondary} />
                     <VStack spacing={2} alignment="leading">
                       <Text
                         modifiers={[font({ weight: 'medium', size: Math.round(17 * fontScale) })]}
