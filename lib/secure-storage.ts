@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { validateProviderId } from './validators';
 
 export type ProviderId = 'openrouter' | 'openai' | 'zhipu' | 'minimax';
 
@@ -41,7 +42,7 @@ export async function setSelectedProvider(provider: ProviderId): Promise<void> {
 
 export async function getSelectedProvider(): Promise<ProviderId> {
   const provider = await SecureStore.getItemAsync(SELECTED_PROVIDER_KEY);
-  return (provider as ProviderId) || 'openrouter';
+  return validateProviderId(provider);
 }
 
 export const ALL_PROVIDER_IDS: ProviderId[] = ['openrouter', 'openai', 'zhipu', 'minimax'];

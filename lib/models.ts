@@ -2,6 +2,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getCachedModelById, getCachedModels, replaceCachedModels } from '@/db/queries';
 import type { ProviderId } from './secure-storage';
+import { validateProviderId } from './validators';
 
 export interface ModelOption {
   id: string;
@@ -100,7 +101,7 @@ export async function getAllModels(db: SQLiteDatabase): Promise<ModelOption[]> {
     id: row.id,
     name: row.name,
     provider: row.provider,
-    providerId: row.provider_id as ProviderId,
+    providerId: validateProviderId(row.provider_id),
   }));
 }
 
@@ -116,6 +117,6 @@ export async function getModelById(
     id: row.id,
     name: row.name,
     provider: row.provider,
-    providerId: row.provider_id as ProviderId,
+    providerId: validateProviderId(row.provider_id),
   };
 }
