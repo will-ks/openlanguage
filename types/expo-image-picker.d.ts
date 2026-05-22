@@ -51,13 +51,9 @@ declare module 'expo-image-picker' {
     status: 'granted' | 'undetermined' | 'denied';
   }
 
-  export function launchImageLibraryAsync(
-    options?: ImagePickerOptions,
-  ): Promise<ImagePickerResult>;
+  export function launchImageLibraryAsync(options?: ImagePickerOptions): Promise<ImagePickerResult>;
 
-  export function launchCameraAsync(
-    options?: CameraOptions,
-  ): Promise<ImagePickerResult>;
+  export function launchCameraAsync(options?: CameraOptions): Promise<ImagePickerResult>;
 
   export function requestMediaLibraryPermissionsAsync(): Promise<PermissionResponse>;
   export function requestCameraPermissionsAsync(): Promise<PermissionResponse>;
