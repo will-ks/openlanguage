@@ -1,0 +1,74 @@
+import { Picker, Section, Text, Toggle } from '@expo/ui/swift-ui';
+import { foregroundStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import * as Speech from 'expo-speech';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import { getTtsEnabled, getTtsVoice, setTtsEnabled, setTtsVoice } from '@/lib/secure-storage';
+
+export function TtsSection() {
+  const [ttsEnabled, setTtsEnabledState] = useState(false);
+  const [ttsVoices, setTtsVoices] = useState<Speech.Voice[]>([]);
+  const [ttsVoiceId, setTtsVoiceIdState] = useState<string>('');
+
+  const refreshAvailableVoices = useCallback(async () => {
+    const voices = await Speech.getAvailableVoicesAsync();
+    setTtsVoices(voices.filter((v) => v.language.startsWith('en-')));
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
+      const [tts, savedVoiceId] = await Promise.all([getTtsEnabled(), getTtsVoice()]);
+      setTtsEnabledState(tts);
+      setTtsVoiceIdState(savedVoiceId ?? '');
+      await refreshAvailableVoices();
+    };
+    void load();
+  }, [refreshAvailableVoices]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void refreshAvailableVoices();
+      }
+    });
+    return () => sub.remove();
+  }, [refreshAvailableVoices]);
+
+  return (
+    <Section
+      title="Read Responses Aloud"
+      footer={
+        <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+          Automatically speak AI responses using text-to-speech
+        </Text>
+      }
+    >
+      <Toggle
+        label="Text-to-Speech"
+        systemImage="speaker.wave.2"
+        isOn={ttsEnabled}
+        onIsOnChange={async (v) => {
+          setTtsEnabledState(v);
+          await setTtsEnabled(v);
+        }}
+      />
+      {ttsEnabled && ttsVoices.length > 0 && (
+        <Picker
+          selection={ttsVoiceId}
+          onSelectionChange={async (v) => {
+            setTtsVoiceIdState(v);
+            await setTtsVoice(v);
+            Speech.speak('You have selected this voice.', { voice: v });
+          }}
+          label="Voice"
+        >
+          {ttsVoices.map((v) => (
+            <Text key={v.identifier} modifiers={[tag(v.identifier)]}>
+              {`${v.name} (${v.language})`}
+            </Text>
+          ))}
+        </Picker>
+      )}
+    </Section>
+  );
+}

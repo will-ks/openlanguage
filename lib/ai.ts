@@ -12,20 +12,21 @@ type LanguageModelV1 = ReturnType<ReturnType<typeof createOpenAI>>;
 
 const REQUEST_TIMEOUT_MS = 30_000;
 
+// Expo fetch type is incompatible with AI SDK fetch signature — cast required
 const expoFetchCast = expoFetch as unknown as typeof globalThis.fetch;
 
 function createProviderModel(
   providerId: ProviderId,
   apiKey: string,
   modelId: string,
-  baseURL?: string,
+  baseUrl?: string,
 ): LanguageModelV1 {
   switch (providerId) {
     case 'openrouter': {
       const provider = createOpenRouter({
         apiKey,
         fetch: expoFetchCast,
-        ...(baseURL ? { baseURL } : {}),
+        ...(baseUrl ? { baseURL: baseUrl } : {}),
       });
       return provider(modelId);
     }
@@ -33,7 +34,7 @@ function createProviderModel(
       const provider = createOpenAI({
         apiKey,
         fetch: expoFetchCast,
-        ...(baseURL ? { baseURL } : {}),
+        ...(baseUrl ? { baseURL: baseUrl } : {}),
       });
       return provider(modelId);
     }
@@ -41,7 +42,7 @@ function createProviderModel(
       const provider = createOpenAICompatible({
         name: 'zhipu',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
-        baseURL: baseURL || 'https://open.bigmodel.cn/api/paas/v4',
+        baseURL: baseUrl || 'https://open.bigmodel.cn/api/paas/v4',
         apiKey,
         fetch: expoFetchCast,
       });
@@ -51,7 +52,7 @@ function createProviderModel(
       const provider = createOpenAICompatible({
         name: 'minimax',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
-        baseURL: baseURL || 'https://api.minimax.io/v1',
+        baseURL: baseUrl || 'https://api.minimax.io/v1',
         apiKey,
         fetch: expoFetchCast,
       });
@@ -71,8 +72,8 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
     throw new Error(`API key not found for ${modelOption.providerId}. Please add it in Settings.`);
   }
 
-  const baseURL = (await getBaseURL(modelOption.providerId)) || undefined;
-  const model = createProviderModel(modelOption.providerId, apiKey, modelId, baseURL);
+  const baseUrl = (await getBaseURL(modelOption.providerId)) || undefined;
+  const model = createProviderModel(modelOption.providerId, apiKey, modelId, baseUrl);
 
   return new ToolLoopAgent({
     model,
@@ -82,34 +83,42 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
 
 function wrapTransport(transport: DirectChatTransport): DirectChatTransport {
   const originalSendMessages = transport.sendMessages.bind(transport);
+  const reconnectToStream = transport.reconnectToStream.bind(transport);
 
-  transport.sendMessages = async (options) => {
-    const { messages, trigger, ...rest } = options;
+  return {
+    sendMessages: async (options) => {
+      const { messages, trigger, ...rest } = options;
 
-    let latestUserMessageId: string | undefined;
-    for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].role === 'user') {
-        latestUserMessageId = messages[i].id;
-        break;
+      let latestUserMessageId: string | undefined;
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const msg = messages[i];
+        if (!msg) {
+          console.warn('[wrapTransport]: message at index %d is undefined', i);
+          const rawStream = await originalSendMessages(options);
+          return createTimeoutStream(rawStream);
+        }
+        if (msg.role === 'user') {
+          latestUserMessageId = msg.id;
+          break;
+        }
       }
-    }
 
-    const filtered = messages.map((msg) => {
-      if (msg.role === 'user' && msg.id !== latestUserMessageId) {
-        return {
-          ...msg,
-          parts: msg.parts.filter((part) => part.type !== 'file'),
-        };
-      }
-      return msg;
-    });
+      const filtered = messages.map((msg) => {
+        if (msg.role === 'user' && msg.id !== latestUserMessageId) {
+          return {
+            ...msg,
+            parts: msg.parts.filter((part) => part.type !== 'file'),
+          };
+        }
+        return msg;
+      });
 
-    const stream = await originalSendMessages({ messages: filtered, trigger, ...rest });
+      const stream = await originalSendMessages({ messages: filtered, trigger, ...rest });
 
-    return createTimeoutStream(stream);
-  };
-
-  return transport;
+      return createTimeoutStream(stream);
+    },
+    reconnectToStream,
+  } as DirectChatTransport;
 }
 
 function createTimeoutStream<T>(stream: ReadableStream<T>): ReadableStream<T> {

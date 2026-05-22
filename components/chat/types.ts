@@ -20,6 +20,5 @@ export interface ChatInnerProps {
   transport: DirectChatTransport;
   initialMessages: UIMessage[];
   chatId: number;
-  modelId: string;
   onTitleChange: (title: string) => void;
 }

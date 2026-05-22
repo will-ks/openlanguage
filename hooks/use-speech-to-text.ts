@@ -1,42 +1,37 @@
-import { useState, useCallback } from 'react';
-import {
-    ExpoSpeechRecognitionModule,
-    useSpeechRecognitionEvent,
-} from 'expo-speech-recognition';
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { useCallback, useState } from 'react';
 
 interface UseSpeechToTextOptions {
-    onResult: (transcript: string, isFinal: boolean) => void;
+  onResult: (transcript: string, isFinal: boolean) => void;
 }
 
 export function useSpeechToText({ onResult }: UseSpeechToTextOptions) {
-    const [recognizing, setRecognizing] = useState(false);
+  const [recognizing, setRecognizing] = useState(false);
 
-    useSpeechRecognitionEvent('start', () => setRecognizing(true));
-    useSpeechRecognitionEvent('end', () => setRecognizing(false));
-    useSpeechRecognitionEvent('result', (event) => {
-        const transcript = event.results[0]?.transcript ?? '';
-        onResult(transcript, event.isFinal);
+  useSpeechRecognitionEvent('start', () => setRecognizing(true));
+  useSpeechRecognitionEvent('end', () => setRecognizing(false));
+  useSpeechRecognitionEvent('result', (event) => {
+    const transcript = event.results[0]?.transcript ?? '';
+    onResult(transcript, event.isFinal);
+  });
+  useSpeechRecognitionEvent('error', () => {});
+
+  const start = useCallback(async () => {
+    const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    if (!result.granted) {
+      return;
+    }
+    ExpoSpeechRecognitionModule.start({
+      lang: 'en-US',
+      interimResults: true,
+      continuous: false,
+      addsPunctuation: true,
     });
-    useSpeechRecognitionEvent('error', (event) => {
-        console.warn('Speech recognition error:', event.error, event.message);
-    });
+  }, []);
 
-    const start = useCallback(async () => {
-        const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
-        if (!result.granted) {
-            return;
-        }
-        ExpoSpeechRecognitionModule.start({
-            lang: 'en-US',
-            interimResults: true,
-            continuous: false,
-            addsPunctuation: true
-        });
-    }, []);
+  const stop = useCallback(() => {
+    ExpoSpeechRecognitionModule.stop();
+  }, []);
 
-    const stop = useCallback(() => {
-        ExpoSpeechRecognitionModule.stop();
-    }, []);
-
-    return { recognizing, start, stop };
+  return { recognizing, start, stop };
 }

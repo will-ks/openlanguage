@@ -4,14 +4,15 @@ import {
   background,
   buttonStyle,
   cornerRadius,
-  frame,
-  foregroundStyle,
   font,
+  foregroundStyle,
+  frame,
   padding,
   resizable,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Clipboard from 'expo-clipboard';
 import { useColorScheme, useWindowDimensions } from 'react-native';
+import { aiBubble, aiBubbleText, primary, resolveColor, userBubbleText } from '@/constants/colors';
 
 export function MessageBubble({
   message,
@@ -21,10 +22,21 @@ export function MessageBubble({
   onCopySelective: (text: string) => void;
 }) {
   const isUser = message.role === 'user';
+  const hasVisibleContent = message.parts.some(
+    (part) => part.type === 'file' || (part.type === 'text' && part.text.trim().length > 0),
+  );
+
+  if (!hasVisibleContent) {
+    return null;
+  }
+
   const { fontScale } = useWindowDimensions();
-  const colorScheme = useColorScheme();
-  const aiBubbleBg = colorScheme === 'dark' ? '#3A3A3C' : '#E5E5EA';
-  const aiBubbleText = colorScheme === 'dark' ? '#FFFFFF' : '#000000';
+  const rawScheme = useColorScheme();
+  const scheme: 'light' | 'dark' = rawScheme === 'dark' ? 'dark' : 'light';
+  const bubbleBg = isUser ? primary : resolveColor(aiBubble, scheme);
+  const bubbleFg = isUser
+    ? resolveColor(userBubbleText, scheme)
+    : resolveColor(aiBubbleText, scheme);
 
   const getTextContent = (): string => {
     return message.parts
@@ -45,12 +57,7 @@ export function MessageBubble({
           <VStack
             spacing={4}
             alignment="leading"
-            modifiers={[
-              padding({ all: 12 }),
-              background(isUser ? '#007AFF' : aiBubbleBg),
-              cornerRadius(18),
-              frame({}),
-            ]}
+            modifiers={[padding({ all: 12 }), background(bubbleBg), cornerRadius(18), frame({})]}
           >
             {message.parts.map((part, i) => {
               if (part.type === 'text') {
@@ -60,11 +67,11 @@ export function MessageBubble({
                     key={`${message.id}-text-${i}`}
                     markdownEnabled
                     modifiers={[
-                      foregroundStyle({ type: 'color', color: isUser ? 'white' : aiBubbleText }),
+                      foregroundStyle({ type: 'color', color: bubbleFg }),
                       font({ size: Math.round(16 * fontScale) }),
                     ]}
                   >
-                    {part.text.replace(/\n+$/, '')}
+                    {part.text.replace(/^\n+/, '').replace(/\n+$/, '')}
                   </Text>
                 );
               }

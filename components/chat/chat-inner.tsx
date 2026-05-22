@@ -27,30 +27,37 @@ import {
   resizable,
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
-import * as DocumentPicker from 'expo-document-picker';
-import * as Speech from 'expo-speech';
+
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
-import type { ChatInnerProps, PendingFile } from '@/components/chat/types';
-import { addMessage, updateChatTitle } from '@/db/queries';
+import type { ChatInnerProps } from '@/components/chat/types';
+import { background as bgColor, resolveColor, secondaryBackground } from '@/constants/colors';
+import { useChatPersistence } from '@/hooks/use-chat-persistence';
+import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
-import { emitChatUpdated } from '@/lib/chat-events';
-import { getTtsEnabled, getTtsVoice } from '@/lib/secure-storage';
+import { useTextToSpeech } from '@/hooks/use-text-to-speech';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
-  const colorScheme = useColorScheme();
-  const systemFillBg = colorScheme === 'dark' ? '#2C2C2E' : '#F2F2F7';
+  const rawScheme = useColorScheme();
+  const scheme: 'light' | 'dark' = rawScheme === 'dark' ? 'dark' : 'light';
+  const { saveAssistantMessage, saveUserMessage } = useChatPersistence({
+    db,
+    chatId,
+    initialMessages,
+    onTitleChange,
+  });
+  const systemFillBg = resolveColor(secondaryBackground, scheme);
   const [inputText, setInputText] = useState('');
-  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
-  const fileIdRef = useRef(0);
-  const nextFileId = () => ++fileIdRef.current;
-  const [sending, setSending] = useState(false);
+  const { pendingFiles, pickImage, takePhoto, pickDocument, removeFile, clearFiles } =
+    useFileAttachments();
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
+
+  const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
 
   const {
     recognizing,
@@ -71,53 +78,21 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       ? M
       : never,
     onFinish: async ({ message }) => {
-      // Don't persist empty messages (e.g. from provider errors)
-      if (!message.parts || message.parts.length === 0) {
-        return;
-      }
+      await saveAssistantMessage(message);
 
-      // Persist the assistant's response
-      const parts = JSON.stringify(message.parts);
-      await addMessage(db, chatId, 'assistant', parts);
-      emitChatUpdated();
-
-      // Update chat title if it's the first message
-      const firstUserMessage = initialMessages.find((msg) => msg.role === 'user');
-      if (!firstUserMessage && message.parts[0]?.type === 'text') {
-        const newTitle = message.parts[0].text.slice(0, 50);
-        const finalTitle =
-          newTitle.length < message.parts[0].text.length ? `${newTitle}...` : newTitle;
-        await updateChatTitle(db, chatId, finalTitle);
-        onTitleChange(finalTitle);
-      }
-
-      const ttsOn = await getTtsEnabled();
-      if (ttsOn) {
-        const textParts = message.parts
-          .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-          .map((p) => p.text)
-          .join(' ');
-        if (textParts) {
-          const voice = (await getTtsVoice()) ?? undefined;
-          Speech.speak(textParts, { voice });
-        }
-      }
+      const textParts =
+        message.parts
+          ?.filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+          .map((p) => p.text) ?? [];
+      await speakMessage(textParts);
     },
     onError: (err) => {
-      console.error(err);
-      setSending(false);
       setMessages((prev) => prev.filter((msg) => msg.parts.length > 0));
       Alert.alert('Error', err.message || 'An unexpected error occurred.');
     },
   });
 
-  const isBusy = sending || status === 'submitted' || status === 'streaming';
-
-  useEffect(() => {
-    if (status === 'submitted' || status === 'streaming' || status === 'error') {
-      setSending(false);
-    }
-  }, [status]);
+  const isBusy = status === 'submitted' || status === 'streaming';
 
   const handleSend = async () => {
     const text = inputText.trim();
@@ -125,8 +100,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       return;
     }
 
-    await Speech.stop();
-    setSending(true);
+    await stopSpeaking();
 
     const parts = [];
     for (const file of pendingFiles) {
@@ -136,9 +110,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       parts.push({ type: 'text' as const, text });
     }
 
-    const userParts = JSON.stringify(parts);
-    await addMessage(db, chatId, 'user', userParts);
-    emitChatUpdated();
+    await saveUserMessage(parts);
 
     if (recognizing) {
       stopSpeech();
@@ -148,7 +120,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         text: text || '',
         files: pendingFiles,
       });
-      setPendingFiles([]);
+      clearFiles();
     } else {
       sendMessage({ text });
     }
@@ -156,73 +128,9 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     setTextFieldKey((k) => k + 1);
   };
 
-  const handleImagePick = async () => {
-    const {
-      launchImageLibraryAsync,
-      MediaTypeOptions,
-      requestMediaLibraryPermissionsAsync,
-    } = require('expo-image-picker');
-
-    const { granted: libraryGranted } = await requestMediaLibraryPermissionsAsync();
-    if (!libraryGranted) {
-      return;
-    }
-
-    const result = await launchImageLibraryAsync({
-      mediaTypes: MediaTypeOptions.Images,
-      base64: true,
-      quality: 0.8,
-      multiple: true,
-    });
-
-    if (!result.canceled) {
-      const newFiles = result.assets.map((asset: { base64: string }) => ({
-        id: nextFileId(),
-        type: 'file' as const,
-        mediaType: 'image/jpeg',
-        url: `data:image/jpeg;base64,${asset.base64}`,
-        filename: 'photo.jpg',
-      }));
-      setPendingFiles((prev) => [...prev, ...newFiles]);
-    }
-  };
-
-  const handleCameraCapture = async () => {
-    const {
-      launchCameraAsync,
-      MediaTypeOptions,
-      requestCameraPermissionsAsync,
-    } = require('expo-image-picker');
-
-    const { granted: cameraGranted } = await requestCameraPermissionsAsync();
-    if (!cameraGranted) {
-      return;
-    }
-
-    const result = await launchCameraAsync({
-      mediaTypes: MediaTypeOptions.Images,
-      base64: true,
-      quality: 0.8,
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setPendingFiles((prev) => [
-        ...prev,
-        {
-          id: nextFileId(),
-          type: 'file' as const,
-          mediaType: 'image/jpeg',
-          url: `data:image/jpeg;base64,${asset.base64}`,
-          filename: 'photo.jpg',
-        },
-      ]);
-    }
-  };
-
   return (
     <Host
-      style={{ flex: 1, backgroundColor: colorScheme === 'dark' ? '#000000' : '#FFFFFF' }}
+      style={{ flex: 1, backgroundColor: resolveColor(bgColor, scheme) }}
       useViewportSizeMeasurement
     >
       <VStack spacing={0} alignment="leading">
@@ -244,7 +152,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               <HStack spacing={8}>
                 <ProgressView modifiers={[controlSize('small')]} />
                 <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
-                  {isBusy && !sending ? 'Thinking...' : 'Uploading...'}
+                  Thinking...
                 </Text>
               </HStack>
             )}
@@ -280,7 +188,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                   <Button
                     label="Remove"
                     systemImage="xmark.circle.fill"
-                    onPress={() => setPendingFiles((prev) => prev.filter((f) => f.id !== file.id))}
+                    onPress={() => removeFile(file.id)}
                     modifiers={[
                       buttonStyle('borderless'),
                       labelStyle('iconOnly'),
@@ -312,48 +220,13 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               disabled(isBusy),
             ]}
           >
-            <Button
-              systemImage="camera"
-              onPress={handleCameraCapture}
-              modifiers={[buttonStyle('plain')]}
-            >
+            <Button systemImage="camera" onPress={takePhoto} modifiers={[buttonStyle('plain')]}>
               <Text>Take picture</Text>
             </Button>
-            <Button
-              systemImage="photo"
-              onPress={handleImagePick}
-              modifiers={[buttonStyle('plain')]}
-            >
+            <Button systemImage="photo" onPress={pickImage} modifiers={[buttonStyle('plain')]}>
               <Text>Photo</Text>
             </Button>
-            <Button
-              systemImage="doc"
-              onPress={async () => {
-                try {
-                  const result = await DocumentPicker.getDocumentAsync({
-                    type: '*/*',
-                    base64: true,
-                    multiple: true,
-                  });
-                  if (!result.canceled) {
-                    const newFiles = result.assets.map((asset) => {
-                      const mimeType = asset.mimeType || 'application/octet-stream';
-                      return {
-                        id: nextFileId(),
-                        type: 'file' as const,
-                        mediaType: mimeType,
-                        url: `data:${mimeType};base64,${asset.base64}`,
-                        filename: asset.name,
-                      };
-                    });
-                    setPendingFiles((prev) => [...prev, ...newFiles]);
-                  }
-                } catch (err) {
-                  console.error('Document picker error:', err);
-                }
-              }}
-              modifiers={[buttonStyle('plain')]}
-            >
+            <Button systemImage="doc" onPress={pickDocument} modifiers={[buttonStyle('plain')]}>
               <Text>File</Text>
             </Button>
           </Menu>
@@ -407,7 +280,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                 if (status === 'submitted' || status === 'streaming') {
                   stop();
                 }
-                setSending(false);
               }}
               modifiers={[
                 buttonStyle('borderless'),
