@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import type { Locale } from '@/constants/locales';
 import { validateProviderId } from './validators';
 
 export type ProviderId = 'openrouter' | 'openai' | 'zhipu' | 'minimax';
@@ -98,4 +99,26 @@ export async function getTtsVoice(): Promise<string | null> {
 
 export async function setTtsVoice(identifier: string): Promise<void> {
   await SecureStore.setItemAsync(TTS_VOICE_KEY, identifier);
+}
+
+const NATIVE_LANGUAGE_KEY = 'native_language';
+
+export async function getNativeLanguage(): Promise<Locale | null> {
+  const raw = await SecureStore.getItemAsync(NATIVE_LANGUAGE_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function setNativeLanguage(locale: Locale): Promise<void> {
+  await SecureStore.setItemAsync(NATIVE_LANGUAGE_KEY, JSON.stringify(locale));
+}
+
+const TARGET_LANGUAGE_KEY = 'target_language';
+
+export async function getTargetLanguage(): Promise<Locale | null> {
+  const raw = await SecureStore.getItemAsync(TARGET_LANGUAGE_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function setTargetLanguage(locale: Locale): Promise<void> {
+  await SecureStore.setItemAsync(TARGET_LANGUAGE_KEY, JSON.stringify(locale));
 }
