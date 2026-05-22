@@ -102,7 +102,10 @@ export default function ChatListScreen() {
 
   const handleDeleteChats = useCallback(
     async (indices: number[]) => {
-      const idsToDelete = indices.map((i) => chats[i].id);
+      const idsToDelete = indices
+        .map((i) => chats[i])
+        .filter((c): c is (typeof chats)[number] => c !== undefined)
+        .map((c) => c.id);
       await Promise.all(idsToDelete.map((id) => deleteChat(db, id)));
       await loadChats();
     },

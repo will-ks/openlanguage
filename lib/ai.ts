@@ -18,14 +18,14 @@ function createProviderModel(
   providerId: ProviderId,
   apiKey: string,
   modelId: string,
-  baseURL?: string,
+  baseUrl?: string,
 ): LanguageModelV1 {
   switch (providerId) {
     case 'openrouter': {
       const provider = createOpenRouter({
         apiKey,
         fetch: expoFetchCast,
-        ...(baseURL ? { baseURL } : {}),
+        ...(baseUrl ? { baseURL: baseUrl } : {}),
       });
       return provider(modelId);
     }
@@ -33,7 +33,7 @@ function createProviderModel(
       const provider = createOpenAI({
         apiKey,
         fetch: expoFetchCast,
-        ...(baseURL ? { baseURL } : {}),
+        ...(baseUrl ? { baseURL: baseUrl } : {}),
       });
       return provider(modelId);
     }
@@ -41,7 +41,7 @@ function createProviderModel(
       const provider = createOpenAICompatible({
         name: 'zhipu',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
-        baseURL: baseURL || 'https://open.bigmodel.cn/api/paas/v4',
+        baseURL: baseUrl || 'https://open.bigmodel.cn/api/paas/v4',
         apiKey,
         fetch: expoFetchCast,
       });
@@ -51,7 +51,7 @@ function createProviderModel(
       const provider = createOpenAICompatible({
         name: 'minimax',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
-        baseURL: baseURL || 'https://api.minimax.io/v1',
+        baseURL: baseUrl || 'https://api.minimax.io/v1',
         apiKey,
         fetch: expoFetchCast,
       });
@@ -71,8 +71,8 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
     throw new Error(`API key not found for ${modelOption.providerId}. Please add it in Settings.`);
   }
 
-  const baseURL = (await getBaseURL(modelOption.providerId)) || undefined;
-  const model = createProviderModel(modelOption.providerId, apiKey, modelId, baseURL);
+  const baseUrl = (await getBaseURL(modelOption.providerId)) || undefined;
+  const model = createProviderModel(modelOption.providerId, apiKey, modelId, baseUrl);
 
   return new ToolLoopAgent({
     model,
@@ -88,8 +88,9 @@ function wrapTransport(transport: DirectChatTransport): DirectChatTransport {
 
     let latestUserMessageId: string | undefined;
     for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].role === 'user') {
-        latestUserMessageId = messages[i].id;
+      const msg = messages[i];
+      if (msg && msg.role === 'user') {
+        latestUserMessageId = msg.id;
         break;
       }
     }

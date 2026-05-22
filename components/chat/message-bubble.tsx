@@ -4,9 +4,9 @@ import {
   background,
   buttonStyle,
   cornerRadius,
-  frame,
-  foregroundStyle,
   font,
+  foregroundStyle,
+  frame,
   padding,
   resizable,
 } from '@expo/ui/swift-ui/modifiers';

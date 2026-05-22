@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { ModelOption } from '@/lib/models';
-import { hasApiKey, getDefaultModelId } from '@/lib/secure-storage';
 import { getMessages, updateChatModel } from '@/db/queries';
+import type { ModelOption } from '@/lib/models';
+import { getDefaultModelId, hasApiKey } from '@/lib/secure-storage';
 
 export async function loadMessagesFromDb(db: SQLiteDatabase, chatId: number) {
   const rows = await getMessages(db, chatId);

@@ -71,9 +71,9 @@ export default function SettingsScreen() {
   }, []);
 
   const refreshAvailableVoices = useCallback(async () => {
-      const voices = await Speech.getAvailableVoicesAsync()
-      setTtsVoices(voices.filter((v) => v.language.startsWith('en-')))
-  },[])
+    const voices = await Speech.getAvailableVoicesAsync();
+    setTtsVoices(voices.filter((v) => v.language.startsWith('en-')));
+  }, []);
 
   useEffect(() => {
     const loadDefaults = async () => {
@@ -96,7 +96,7 @@ export default function SettingsScreen() {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
-        void refreshAvailableVoices()
+        void refreshAvailableVoices();
       }
     });
     return () => sub.remove();
@@ -183,8 +183,11 @@ export default function SettingsScreen() {
 
       const currentDefault = await getDefaultModelId();
       if (!currentDefault && allCached.length > 0) {
-        await setDefaultModelId(allCached[0].id);
-        setDefaultModelIdState(allCached[0].id);
+        const first = allCached[0];
+        if (first) {
+          await setDefaultModelId(first.id);
+          setDefaultModelIdState(first.id);
+        }
       }
     } catch {
     } finally {
@@ -202,7 +205,13 @@ export default function SettingsScreen() {
 
     const saved = await getDefaultModelId();
     if (saved && !remaining.some((m) => m.id === saved)) {
-      const newDefault = remaining.length > 0 ? remaining[0].id : '';
+      let newDefault = '';
+      if (remaining.length > 0) {
+        const first = remaining[0];
+        if (first) {
+          newDefault = first.id;
+        }
+      }
       await setDefaultModelId(newDefault);
       setDefaultModelIdState(newDefault);
     }
@@ -354,7 +363,7 @@ export default function SettingsScreen() {
               onSelectionChange={async (v) => {
                 setTtsVoiceIdState(v);
                 await setTtsVoice(v);
-                Speech.speak("You have selected this voice.", { voice: v })
+                Speech.speak('You have selected this voice.', { voice: v });
               }}
               label="Voice"
             >

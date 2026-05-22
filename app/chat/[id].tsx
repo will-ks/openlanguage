@@ -1,3 +1,4 @@
+import type { UIMessage } from '@ai-sdk/react';
 import { Host, ProgressView, Text, VStack } from '@expo/ui/swift-ui';
 import { font, foregroundStyle, padding } from '@expo/ui/swift-ui/modifiers';
 import type { DirectChatTransport } from 'ai';
@@ -5,15 +6,14 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, useColorScheme, useWindowDimensions } from 'react-native';
+import { ChatInner } from '@/components/chat/chat-inner';
+import type { ChatViewProps } from '@/components/chat/types';
 import { deleteChat, getChat, getMessageCount, updateChatModel } from '@/db/queries';
 import { createTransport } from '@/lib/ai';
-import type { ChatViewProps } from '@/components/chat/types';
-import { ChatInner } from '@/components/chat/chat-inner';
 import { loadMessagesFromDb, resolveModelId } from '@/lib/chat-utils';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
 import { hasAnyApiKey, hasApiKey } from '@/lib/secure-storage';
-import type { UIMessage } from '@ai-sdk/react';
 
 function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
   const db = useSQLiteContext();
