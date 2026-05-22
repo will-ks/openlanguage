@@ -182,7 +182,7 @@ export async function getMessageCount(db: SQLiteDatabase, chatId: number): Promi
     return result?.count || 0;
   } catch (error) {
     console.error('[getMessageCount]:', error);
-    return 0;
+    throw error;
   }
 }
 

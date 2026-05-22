@@ -92,7 +92,12 @@ function wrapTransport(transport: DirectChatTransport): DirectChatTransport {
       let latestUserMessageId: string | undefined;
       for (let i = messages.length - 1; i >= 0; i--) {
         const msg = messages[i];
-        if (msg && msg.role === 'user') {
+        if (!msg) {
+          console.warn('[wrapTransport]: message at index %d is undefined', i);
+          const rawStream = await originalSendMessages(options);
+          return createTimeoutStream(rawStream);
+        }
+        if (msg.role === 'user') {
           latestUserMessageId = msg.id;
           break;
         }

@@ -135,11 +135,15 @@ export default function ChatScreen() {
       if (chatIdNum === null) {
         return;
       }
-      void getMessageCount(db, chatIdNum).then(async (count) => {
-        if (count === 0) {
-          await deleteChat(db, chatIdNum);
-        }
-      });
+      void getMessageCount(db, chatIdNum)
+        .then(async (count) => {
+          if (count === 0) {
+            await deleteChat(db, chatIdNum);
+          }
+        })
+        .catch((err) => {
+          console.error('[cleanup deleteChat]:', err);
+        });
     };
   }, [id, db]);
 
