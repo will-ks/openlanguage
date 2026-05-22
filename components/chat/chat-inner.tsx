@@ -27,7 +27,7 @@ import {
   resizable,
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
-import * as Speech from 'expo-speech';
+
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
@@ -36,8 +36,8 @@ import type { ChatInnerProps } from '@/components/chat/types';
 import { addMessage, updateChatTitle } from '@/db/queries';
 import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
+import { useTextToSpeech } from '@/hooks/use-text-to-speech';
 import { emitChatUpdated } from '@/lib/chat-events';
-import { getTtsEnabled, getTtsVoice } from '@/lib/secure-storage';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
@@ -50,6 +50,8 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
+
+  const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
 
   const {
     recognizing,
@@ -90,17 +92,10 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         onTitleChange(finalTitle);
       }
 
-      const ttsOn = await getTtsEnabled();
-      if (ttsOn) {
-        const textParts = message.parts
-          .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-          .map((p) => p.text)
-          .join(' ');
-        if (textParts) {
-          const voice = (await getTtsVoice()) ?? undefined;
-          Speech.speak(textParts, { voice });
-        }
-      }
+      const textParts = message.parts
+        .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+        .map((p) => p.text);
+      await speakMessage(textParts);
     },
     onError: (err) => {
       console.error(err);
@@ -124,7 +119,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       return;
     }
 
-    await Speech.stop();
+    await stopSpeaking();
     setSending(true);
 
     const parts = [];
