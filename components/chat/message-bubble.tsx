@@ -22,6 +22,14 @@ export function MessageBubble({
   onCopySelective: (text: string) => void;
 }) {
   const isUser = message.role === 'user';
+  const hasVisibleContent = message.parts.some(
+    (part) => part.type === 'file' || (part.type === 'text' && part.text.trim().length > 0),
+  );
+
+  if (!hasVisibleContent) {
+    return null;
+  }
+
   const { fontScale } = useWindowDimensions();
   const rawScheme = useColorScheme();
   const scheme: 'light' | 'dark' = rawScheme === 'dark' ? 'dark' : 'light';
@@ -63,7 +71,7 @@ export function MessageBubble({
                       font({ size: Math.round(16 * fontScale) }),
                     ]}
                   >
-                    {part.text.replace(/\n+$/, '')}
+                    {part.text.replace(/^\n+/, '').replace(/\n+$/, '')}
                   </Text>
                 );
               }
