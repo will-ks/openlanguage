@@ -27,14 +27,14 @@ import {
   resizable,
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
-import * as DocumentPicker from 'expo-document-picker';
 import * as Speech from 'expo-speech';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
-import type { ChatInnerProps, PendingFile } from '@/components/chat/types';
+import type { ChatInnerProps } from '@/components/chat/types';
 import { addMessage, updateChatTitle } from '@/db/queries';
+import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
 import { emitChatUpdated } from '@/lib/chat-events';
 import { getTtsEnabled, getTtsVoice } from '@/lib/secure-storage';
@@ -44,9 +44,8 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const colorScheme = useColorScheme();
   const systemFillBg = colorScheme === 'dark' ? '#2C2C2E' : '#F2F2F7';
   const [inputText, setInputText] = useState('');
-  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
-  const fileIdRef = useRef(0);
-  const nextFileId = () => ++fileIdRef.current;
+  const { pendingFiles, pickImage, takePhoto, pickDocument, removeFile, clearFiles } =
+    useFileAttachments();
   const [sending, setSending] = useState(false);
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
@@ -148,73 +147,12 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         text: text || '',
         files: pendingFiles,
       });
-      setPendingFiles([]);
+      clearFiles();
     } else {
       sendMessage({ text });
     }
     setInputText('');
     setTextFieldKey((k) => k + 1);
-  };
-
-  const handleImagePick = async () => {
-    const { launchImageLibraryAsync, MediaTypeOptions, requestMediaLibraryPermissionsAsync } =
-      await import('expo-image-picker');
-
-    const { granted: libraryGranted } = await requestMediaLibraryPermissionsAsync();
-    if (!libraryGranted) {
-      return;
-    }
-
-    const result = await launchImageLibraryAsync({
-      mediaTypes: MediaTypeOptions.Images,
-      base64: true,
-      quality: 0.8,
-      multiple: true,
-    });
-
-    if (!result.canceled) {
-      const newFiles = result.assets
-        .filter((asset) => asset.base64 != null)
-        .map((asset) => ({
-          id: nextFileId(),
-          type: 'file' as const,
-          mediaType: 'image/jpeg',
-          url: `data:image/jpeg;base64,${asset.base64}`,
-          filename: 'photo.jpg',
-        }));
-      setPendingFiles((prev) => [...prev, ...newFiles]);
-    }
-  };
-
-  const handleCameraCapture = async () => {
-    const { launchCameraAsync, MediaTypeOptions, requestCameraPermissionsAsync } = await import(
-      'expo-image-picker'
-    );
-
-    const { granted: cameraGranted } = await requestCameraPermissionsAsync();
-    if (!cameraGranted) {
-      return;
-    }
-
-    const result = await launchCameraAsync({
-      mediaTypes: MediaTypeOptions.Images,
-      base64: true,
-      quality: 0.8,
-    });
-
-    if (!result.canceled && result.assets[0] && result.assets[0].base64) {
-      const asset = result.assets[0];
-      setPendingFiles((prev) => [
-        ...prev,
-        {
-          id: nextFileId(),
-          type: 'file' as const,
-          mediaType: 'image/jpeg',
-          url: `data:image/jpeg;base64,${asset.base64}`,
-          filename: 'photo.jpg',
-        },
-      ]);
-    }
   };
 
   return (
@@ -277,7 +215,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                   <Button
                     label="Remove"
                     systemImage="xmark.circle.fill"
-                    onPress={() => setPendingFiles((prev) => prev.filter((f) => f.id !== file.id))}
+                    onPress={() => removeFile(file.id)}
                     modifiers={[
                       buttonStyle('borderless'),
                       labelStyle('iconOnly'),
@@ -309,48 +247,13 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               disabled(isBusy),
             ]}
           >
-            <Button
-              systemImage="camera"
-              onPress={handleCameraCapture}
-              modifiers={[buttonStyle('plain')]}
-            >
+            <Button systemImage="camera" onPress={takePhoto} modifiers={[buttonStyle('plain')]}>
               <Text>Take picture</Text>
             </Button>
-            <Button
-              systemImage="photo"
-              onPress={handleImagePick}
-              modifiers={[buttonStyle('plain')]}
-            >
+            <Button systemImage="photo" onPress={pickImage} modifiers={[buttonStyle('plain')]}>
               <Text>Photo</Text>
             </Button>
-            <Button
-              systemImage="doc"
-              onPress={async () => {
-                try {
-                  const result = await DocumentPicker.getDocumentAsync({
-                    type: '*/*',
-                    base64: true,
-                    multiple: true,
-                  });
-                  if (!result.canceled) {
-                    const newFiles = result.assets.map((asset) => {
-                      const mimeType = asset.mimeType || 'application/octet-stream';
-                      return {
-                        id: nextFileId(),
-                        type: 'file' as const,
-                        mediaType: mimeType,
-                        url: `data:${mimeType};base64,${asset.base64}`,
-                        filename: asset.name,
-                      };
-                    });
-                    setPendingFiles((prev) => [...prev, ...newFiles]);
-                  }
-                } catch (err) {
-                  console.error('Document picker error:', err);
-                }
-              }}
-              modifiers={[buttonStyle('plain')]}
-            >
+            <Button systemImage="doc" onPress={pickDocument} modifiers={[buttonStyle('plain')]}>
               <Text>File</Text>
             </Button>
           </Menu>
