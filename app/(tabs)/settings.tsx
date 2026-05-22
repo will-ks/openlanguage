@@ -18,6 +18,7 @@ import * as Speech from 'expo-speech';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState } from 'react-native';
+import { success } from '@/constants/colors';
 import { deleteCachedModelsByProvider } from '@/db/queries';
 import type { ModelOption } from '@/lib/models';
 import { fetchAndCacheModels, getAllModels } from '@/lib/models';
@@ -37,6 +38,7 @@ import {
   setTtsEnabled,
   setTtsVoice,
 } from '@/lib/secure-storage';
+import { validateProviderId } from '@/lib/validators';
 
 const PROVIDERS: { id: ProviderId; label: string; placeholder: string }[] = [
   { id: 'openrouter', label: 'OpenRouter', placeholder: 'sk-or-...' },
@@ -61,7 +63,7 @@ export default function SettingsScreen() {
   const [ttsVoices, setTtsVoices] = useState<Speech.Voice[]>([]);
   const [ttsVoiceId, setTtsVoiceIdState] = useState<string>('');
 
-  const selectedProvider = provider as ProviderId;
+  const selectedProvider = validateProviderId(provider);
 
   const loadConfiguredProviders = useCallback(async () => {
     const results = await Promise.all(
@@ -150,14 +152,14 @@ export default function SettingsScreen() {
   const handleProviderChange = useCallback(
     async (newProvider: string) => {
       setProvider(newProvider);
-      const pid = newProvider as ProviderId;
+      const pid = validateProviderId(newProvider);
       const apiKey = await getApiKey(pid);
       if (apiKey) {
         setModelsLoading(true);
         try {
           await fetchAndCacheModels(db, pid, apiKey);
-        } catch {
-          // silently fail on provider switch — user can use Update button
+        } catch (e) {
+          console.error('Failed to fetch models on provider switch:', e);
         } finally {
           setModelsLoading(false);
         }
@@ -189,7 +191,8 @@ export default function SettingsScreen() {
           setDefaultModelIdState(first.id);
         }
       }
-    } catch {
+    } catch (e) {
+      console.error('Failed to fetch models after saving API key:', e);
     } finally {
       setModelsLoading(false);
     }
@@ -259,7 +262,7 @@ export default function SettingsScreen() {
           {hasKey ? (
             <Button modifiers={[buttonStyle('plain')]}>
               <HStack spacing={8} alignment="center">
-                <Image systemName="key.fill" size={16} color="#34C759" />
+                <Image systemName="key.fill" size={16} color={success} />
                 <Text>{maskedKey}</Text>
                 <Spacer />
                 <Button label="Remove" onPress={handleDelete} modifiers={[buttonStyle('plain')]} />
