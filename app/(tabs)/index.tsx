@@ -23,9 +23,10 @@ import {
   getChatsWithLastMessage,
 } from '@/db/queries';
 import { onChatUpdated } from '@/lib/chat-events';
+import { resolveModel } from '@/lib/model-resolution';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
-import { getDefaultModelId, hasAnyApiKey, hasApiKey } from '@/lib/secure-storage';
+import { hasAnyApiKey } from '@/lib/secure-storage';
 
 function getMessagePreview(partsJson: string | undefined | null): string {
   if (!partsJson) {
@@ -77,26 +78,11 @@ export default function ChatListScreen() {
   }, [loadChats]);
 
   const handleNewChat = useCallback(async () => {
-    const saved = await getDefaultModelId();
-    if (saved) {
-      const model = models.find((m) => m.id === saved);
-      if (model && (await hasApiKey(model.providerId))) {
-        const id = await createChat(db, 'New Chat', saved);
-        router.push(`/chat/${id}` as RelativePathString);
-        return;
-      }
-    }
-    let chosen = '';
-    for (const m of models) {
-      if (await hasApiKey(m.providerId)) {
-        chosen = m.id;
-        break;
-      }
-    }
-    if (!chosen) {
+    const resolved = await resolveModel('', models);
+    if (!resolved.providerHasApiKey) {
       return;
     }
-    const id = await createChat(db, 'New Chat', chosen);
+    const id = await createChat(db, 'New Chat', resolved.modelId);
     router.push(`/chat/${id}` as RelativePathString);
   }, [db, models]);
 

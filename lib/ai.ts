@@ -12,6 +12,7 @@ type LanguageModelV1 = ReturnType<ReturnType<typeof createOpenAI>>;
 
 const REQUEST_TIMEOUT_MS = 30_000;
 
+// Expo fetch type is incompatible with AI SDK fetch signature — cast required
 const expoFetchCast = expoFetch as unknown as typeof globalThis.fetch;
 
 function createProviderModel(
@@ -82,35 +83,37 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
 
 function wrapTransport(transport: DirectChatTransport): DirectChatTransport {
   const originalSendMessages = transport.sendMessages.bind(transport);
+  const reconnectToStream = transport.reconnectToStream.bind(transport);
 
-  transport.sendMessages = async (options) => {
-    const { messages, trigger, ...rest } = options;
+  return {
+    sendMessages: async (options) => {
+      const { messages, trigger, ...rest } = options;
 
-    let latestUserMessageId: string | undefined;
-    for (let i = messages.length - 1; i >= 0; i--) {
-      const msg = messages[i];
-      if (msg && msg.role === 'user') {
-        latestUserMessageId = msg.id;
-        break;
+      let latestUserMessageId: string | undefined;
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const msg = messages[i];
+        if (msg && msg.role === 'user') {
+          latestUserMessageId = msg.id;
+          break;
+        }
       }
-    }
 
-    const filtered = messages.map((msg) => {
-      if (msg.role === 'user' && msg.id !== latestUserMessageId) {
-        return {
-          ...msg,
-          parts: msg.parts.filter((part) => part.type !== 'file'),
-        };
-      }
-      return msg;
-    });
+      const filtered = messages.map((msg) => {
+        if (msg.role === 'user' && msg.id !== latestUserMessageId) {
+          return {
+            ...msg,
+            parts: msg.parts.filter((part) => part.type !== 'file'),
+          };
+        }
+        return msg;
+      });
 
-    const stream = await originalSendMessages({ messages: filtered, trigger, ...rest });
+      const stream = await originalSendMessages({ messages: filtered, trigger, ...rest });
 
-    return createTimeoutStream(stream);
-  };
-
-  return transport;
+      return createTimeoutStream(stream);
+    },
+    reconnectToStream,
+  } as DirectChatTransport;
 }
 
 function createTimeoutStream<T>(stream: ReadableStream<T>): ReadableStream<T> {

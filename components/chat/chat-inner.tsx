@@ -157,11 +157,8 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   };
 
   const handleImagePick = async () => {
-    const {
-      launchImageLibraryAsync,
-      MediaTypeOptions,
-      requestMediaLibraryPermissionsAsync,
-    } = require('expo-image-picker');
+    const { launchImageLibraryAsync, MediaTypeOptions, requestMediaLibraryPermissionsAsync } =
+      await import('expo-image-picker');
 
     const { granted: libraryGranted } = await requestMediaLibraryPermissionsAsync();
     if (!libraryGranted) {
@@ -176,23 +173,23 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     });
 
     if (!result.canceled) {
-      const newFiles = result.assets.map((asset: { base64: string }) => ({
-        id: nextFileId(),
-        type: 'file' as const,
-        mediaType: 'image/jpeg',
-        url: `data:image/jpeg;base64,${asset.base64}`,
-        filename: 'photo.jpg',
-      }));
+      const newFiles = result.assets
+        .filter((asset) => asset.base64 != null)
+        .map((asset) => ({
+          id: nextFileId(),
+          type: 'file' as const,
+          mediaType: 'image/jpeg',
+          url: `data:image/jpeg;base64,${asset.base64}`,
+          filename: 'photo.jpg',
+        }));
       setPendingFiles((prev) => [...prev, ...newFiles]);
     }
   };
 
   const handleCameraCapture = async () => {
-    const {
-      launchCameraAsync,
-      MediaTypeOptions,
-      requestCameraPermissionsAsync,
-    } = require('expo-image-picker');
+    const { launchCameraAsync, MediaTypeOptions, requestCameraPermissionsAsync } = await import(
+      'expo-image-picker'
+    );
 
     const { granted: cameraGranted } = await requestCameraPermissionsAsync();
     if (!cameraGranted) {
@@ -205,7 +202,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       quality: 0.8,
     });
 
-    if (!result.canceled && result.assets[0]) {
+    if (!result.canceled && result.assets[0] && result.assets[0].base64) {
       const asset = result.assets[0];
       setPendingFiles((prev) => [
         ...prev,

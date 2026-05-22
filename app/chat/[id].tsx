@@ -10,7 +10,8 @@ import { ChatInner } from '@/components/chat/chat-inner';
 import type { ChatViewProps } from '@/components/chat/types';
 import { deleteChat, getChat, getMessageCount, updateChatModel } from '@/db/queries';
 import { createTransport } from '@/lib/ai';
-import { loadMessagesFromDb, resolveModelId } from '@/lib/chat-utils';
+import { loadMessagesFromDb } from '@/lib/chat-utils';
+import { resolveModel } from '@/lib/model-resolution';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
 import { hasAnyApiKey, hasApiKey } from '@/lib/secure-storage';
@@ -75,12 +76,12 @@ export default function ChatScreen() {
       const allModels = await getAllModels(db);
       setModels(allModels);
 
-      const resolvedModelId = await resolveModelId(db, Number(id), chat.model, allModels);
-      setModelId(resolvedModelId);
+      const resolved = await resolveModel(chat.model, allModels, db, Number(id));
+      setModelId(resolved.modelId);
 
       const chatModel = allModels.find((m) => m.id === chat.model);
-      const providerHaskey = chatModel ? await hasApiKey(chatModel.providerId) : false;
-      if (!providerHaskey) {
+      const originalProviderHasApiKey = chatModel ? await hasApiKey(chatModel.providerId) : false;
+      if (!originalProviderHasApiKey) {
         Alert.alert(
           'Provider Removed',
           'The provider initially used in this conversation has been removed. Switching models.',
