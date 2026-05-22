@@ -35,6 +35,7 @@ import { addMessage, updateChatTitle } from '@/db/queries';
 import { emitChatUpdated } from '@/lib/chat-events';
 import type { ChatInnerProps, PendingFile } from '@/components/chat/types';
 import { MessageBubble } from '@/components/chat/message-bubble';
+import { useSpeechToText } from '@/hooks/use-speech-to-text';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
@@ -48,6 +49,13 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
+
+  const { recognizing, start: startSpeech, stop: stopSpeech } = useSpeechToText({
+    onResult: (transcript) => {
+      setInputText(transcript);
+      setTextFieldKey((k) => k + 1);
+    },
+  });
 
   const { messages, setMessages, sendMessage, status, stop } = useChat({
     transport,
@@ -113,6 +121,9 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     await addMessage(db, chatId, 'user', userParts);
     emitChatUpdated();
 
+    if (recognizing) {
+        stopSpeech()
+    }
     if (pendingFiles.length > 0) {
       sendMessage({
         text: text || '',
@@ -332,6 +343,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
             placeholder="Message..."
             onChangeText={setInputText}
             onSubmit={handleSend}
+            defaultValue={inputText}
             modifiers={[
               textFieldStyle('plain'),
               padding({ horizontal: 14, vertical: 10 }),
@@ -340,6 +352,34 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               disabled(isBusy),
             ]}
           />
+          {recognizing ? (
+            <Button
+              label="Stop listening"
+              systemImage="mic.fill"
+              onPress={stopSpeech}
+              modifiers={[
+                buttonStyle('borderless'),
+                labelStyle('iconOnly'),
+                controlSize('large'),
+                font({ size: 28 }),
+                foregroundStyle({ type: 'color', color: 'red' }),
+              ]}
+            />
+          ) : (
+            <Button
+              label="Speech"
+              systemImage="mic"
+              onPress={startSpeech}
+              modifiers={[
+                buttonStyle('borderless'),
+                labelStyle('iconOnly'),
+                controlSize('large'),
+                font({ size: 28 }),
+                foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                disabled(isBusy),
+              ]}
+            />
+          )}
           {isBusy ? (
             <Button
               label="Stop"
