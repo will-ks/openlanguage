@@ -33,15 +33,20 @@ import { useEffect, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
-import { addMessage, updateChatTitle } from '@/db/queries';
+import { useChatPersistence } from '@/hooks/use-chat-persistence';
 import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
 import { useTextToSpeech } from '@/hooks/use-text-to-speech';
-import { emitChatUpdated } from '@/lib/chat-events';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
   const colorScheme = useColorScheme();
+  const { saveAssistantMessage, saveUserMessage } = useChatPersistence({
+    db,
+    chatId,
+    initialMessages,
+    onTitleChange,
+  });
   const systemFillBg = colorScheme === 'dark' ? '#2C2C2E' : '#F2F2F7';
   const [inputText, setInputText] = useState('');
   const { pendingFiles, pickImage, takePhoto, pickDocument, removeFile, clearFiles } =
@@ -72,29 +77,12 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       ? M
       : never,
     onFinish: async ({ message }) => {
-      // Don't persist empty messages (e.g. from provider errors)
-      if (!message.parts || message.parts.length === 0) {
-        return;
-      }
+      await saveAssistantMessage(message);
 
-      // Persist the assistant's response
-      const parts = JSON.stringify(message.parts);
-      await addMessage(db, chatId, 'assistant', parts);
-      emitChatUpdated();
-
-      // Update chat title if it's the first message
-      const firstUserMessage = initialMessages.find((msg) => msg.role === 'user');
-      if (!firstUserMessage && message.parts[0]?.type === 'text') {
-        const newTitle = message.parts[0].text.slice(0, 50);
-        const finalTitle =
-          newTitle.length < message.parts[0].text.length ? `${newTitle}...` : newTitle;
-        await updateChatTitle(db, chatId, finalTitle);
-        onTitleChange(finalTitle);
-      }
-
-      const textParts = message.parts
-        .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-        .map((p) => p.text);
+      const textParts =
+        message.parts
+          ?.filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+          .map((p) => p.text) ?? [];
       await speakMessage(textParts);
     },
     onError: (err) => {
@@ -130,9 +118,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       parts.push({ type: 'text' as const, text });
     }
 
-    const userParts = JSON.stringify(parts);
-    await addMessage(db, chatId, 'user', userParts);
-    emitChatUpdated();
+    await saveUserMessage(parts);
 
     if (recognizing) {
       stopSpeech();
