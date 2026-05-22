@@ -46,7 +46,7 @@ export default function SettingsScreen() {
       <Form modifiers={[listStyle('insetGrouped')]}>
         <ProviderConfigSection onModelsUpdated={setAllModels} />
         <ModelSection allModels={allModels} />
-        <TtsSection />
+        <TtsSection targetLanguage={targetLanguage} />
         <Section
           title="Languages"
           footer={

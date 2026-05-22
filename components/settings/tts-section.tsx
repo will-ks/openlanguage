@@ -3,17 +3,28 @@ import { foregroundStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import type { Locale } from '@/constants/locales';
 import { getTtsEnabled, getTtsVoice, setTtsEnabled, setTtsVoice } from '@/lib/secure-storage';
 
-export function TtsSection() {
+interface TtsSectionProps {
+  targetLanguage?: Locale;
+}
+
+export function TtsSection({ targetLanguage }: TtsSectionProps) {
   const [ttsEnabled, setTtsEnabledState] = useState(false);
   const [ttsVoices, setTtsVoices] = useState<Speech.Voice[]>([]);
   const [ttsVoiceId, setTtsVoiceIdState] = useState<string>('');
 
+  const targetLangCode = targetLanguage?.code;
+
   const refreshAvailableVoices = useCallback(async () => {
     const voices = await Speech.getAvailableVoicesAsync();
-    setTtsVoices(voices.filter((v) => v.language.startsWith('en-')));
-  }, []);
+    setTtsVoices(
+      targetLangCode
+        ? voices.filter((v) => v.language.startsWith(targetLangCode))
+        : [],
+    );
+  }, [targetLangCode]);
 
   useEffect(() => {
     const load = async () => {
