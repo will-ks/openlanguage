@@ -21,7 +21,7 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
     const voices = await Speech.getAvailableVoicesAsync();
     setTtsVoices(
       targetLangCode
-        ? voices.filter((v) => v.language.startsWith(targetLangCode))
+        ? voices.filter((v) => v.language === targetLangCode)
         : [],
     );
   }, [targetLangCode]);
