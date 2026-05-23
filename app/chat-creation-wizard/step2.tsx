@@ -5,7 +5,6 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { SCENARIOS } from '@/constants/scenarios';
 import { createChat } from '@/db/queries';
-import { getAllModels } from '@/lib/models';
 
 export default function WizardStep2Screen() {
   const { categoryIndex } = useLocalSearchParams<{ categoryIndex: string }>();
@@ -20,17 +19,12 @@ export default function WizardStep2Screen() {
   }
 
   const handleSelectItem = async (title: string, description: string) => {
-    const models = await getAllModels(db);
-    const defaultModel = models[0]?.id || 'gpt-4o';
     const scenario = { title, description };
-    const id = await createChat(db, title, scenario, defaultModel);
+    const id = await createChat(db, title, scenario);
     navigation.dispatch(
       CommonActions.reset({
         index: 1,
-        routes: [
-          { name: '(tabs)' },
-          { name: 'chat/[id]', params: { id: id.toString() } },
-        ],
+        routes: [{ name: '(tabs)' }, { name: 'chat/[id]', params: { id: id.toString() } }],
       }),
     );
   };

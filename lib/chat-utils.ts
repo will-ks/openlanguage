@@ -1,7 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getMessages } from '@/db/queries';
-import { resolveModel } from '@/lib/model-resolution';
-import type { ModelOption } from '@/lib/models';
 
 export async function loadMessagesFromDb(db: SQLiteDatabase, chatId: number) {
   const rows = await getMessages(db, chatId);
@@ -15,14 +13,4 @@ export async function loadMessagesFromDb(db: SQLiteDatabase, chatId: number) {
       return part;
     }),
   }));
-}
-
-export async function resolveModelId(
-  db: SQLiteDatabase,
-  chatId: number,
-  chatModelId: string,
-  allModels: ModelOption[],
-): Promise<string> {
-  const result = await resolveModel(chatModelId, allModels, db, chatId);
-  return result.modelId;
 }

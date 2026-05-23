@@ -38,10 +38,10 @@ export function ModelSection({ allModels }: ModelSectionProps) {
 
   return (
     <Section
-      title="Default Model"
+      title="Model"
       footer={
         <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
-          Used when creating new chats
+          Select the AI model to use
         </Text>
       }
     >

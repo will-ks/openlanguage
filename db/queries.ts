@@ -35,13 +35,11 @@ export async function createChat(
   db: SQLiteDatabase,
   title: string,
   scenario: { title: string; description: string },
-  model?: string,
 ): Promise<number> {
   try {
     const result = await db.runAsync(
-      'INSERT INTO chats (title, model, scenario, created_at, updated_at) VALUES (?, ?, ?, unixepoch(), unixepoch())',
+      'INSERT INTO chats (title, scenario, created_at, updated_at) VALUES (?, ?, unixepoch(), unixepoch())',
       title,
-      model || '',
       JSON.stringify(scenario),
     );
     return result.lastInsertRowId;
@@ -108,23 +106,6 @@ export async function updateChatTitle(
     );
   } catch (error) {
     console.error('[updateChatTitle]:', error);
-    throw error;
-  }
-}
-
-export async function updateChatModel(
-  db: SQLiteDatabase,
-  id: number,
-  model: string,
-): Promise<void> {
-  try {
-    await db.runAsync(
-      'UPDATE chats SET model = ?, updated_at = unixepoch() WHERE id = ?',
-      model,
-      id,
-    );
-  } catch (error) {
-    console.error('[updateChatModel]:', error);
     throw error;
   }
 }
