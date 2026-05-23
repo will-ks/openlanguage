@@ -46,5 +46,13 @@ export async function migrateDb(db: SQLiteDatabase): Promise<void> {
     `);
   }
 
-  await db.execAsync('PRAGMA user_version = 2');
+  if (currentVersion < 3) {
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(chats)');
+    const hasScenario = columns.some((col) => col.name === 'scenario');
+    if (!hasScenario) {
+      await db.execAsync('ALTER TABLE chats ADD COLUMN scenario TEXT');
+    }
+  }
+
+  await db.execAsync('PRAGMA user_version = 3');
 }

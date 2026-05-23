@@ -17,14 +17,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { primary, secondary, warning } from '@/constants/colors';
-import {
-  type ChatWithLastMessage,
-  createChat,
-  deleteChat,
-  getChatsWithLastMessage,
-} from '@/db/queries';
+import { type ChatWithLastMessage, deleteChat, getChatsWithLastMessage } from '@/db/queries';
 import { onChatUpdated } from '@/lib/chat-events';
-import { resolveModel } from '@/lib/model-resolution';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
 import { hasAnyApiKey } from '@/lib/secure-storage';
@@ -87,14 +81,9 @@ export default function ChatListScreen() {
     return unsubscribe;
   }, [loadChats]);
 
-  const handleNewChat = useCallback(async () => {
-    const resolved = await resolveModel('', models);
-    if (!resolved.providerHasApiKey) {
-      return;
-    }
-    const id = await createChat(db, 'New Chat', resolved.modelId);
-    router.push(`/chat/${id}` as RelativePathString);
-  }, [db, models]);
+  const handleNewChat = useCallback(() => {
+    router.push('/chat-creation-wizard/step1' as RelativePathString);
+  }, []);
 
   const handleDeleteChats = useCallback(
     async (indices: number[]) => {
@@ -209,7 +198,7 @@ export default function ChatListScreen() {
                       <Text
                         modifiers={[font({ weight: 'medium', size: Math.round(17 * fontScale) })]}
                       >
-                        {getMessagePreview(chat.last_message_parts)}
+                        {chat.title}
                       </Text>
                       <HStack spacing={4}>
                         <Text
@@ -218,7 +207,7 @@ export default function ChatListScreen() {
                             foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
                           ]}
                         >
-                          {model?.name ?? chat.model}
+                          {getMessagePreview(chat.last_message_parts)}
                         </Text>
                         <Text
                           modifiers={[

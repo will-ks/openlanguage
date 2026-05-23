@@ -12,6 +12,7 @@ export interface ChatRow {
   id: number;
   title: string;
   model: string;
+  scenario: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -33,13 +34,15 @@ export interface ChatWithLastMessage extends ChatRow {
 export async function createChat(
   db: SQLiteDatabase,
   title: string,
+  scenario: { title: string; description: string },
   model?: string,
 ): Promise<number> {
   try {
     const result = await db.runAsync(
-      'INSERT INTO chats (title, model, created_at, updated_at) VALUES (?, ?, unixepoch(), unixepoch())',
+      'INSERT INTO chats (title, model, scenario, created_at, updated_at) VALUES (?, ?, ?, unixepoch(), unixepoch())',
       title,
       model || '',
+      JSON.stringify(scenario),
     );
     return result.lastInsertRowId;
   } catch (error) {
