@@ -1,7 +1,7 @@
 import { Picker, Section, Text, Toggle } from '@expo/ui/swift-ui';
 import { foregroundStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Speech from 'expo-speech';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import type { Locale } from '@/constants/locales';
 import { speak } from '@/lib/speech';
@@ -17,6 +17,7 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
   const [ttsVoiceId, setTtsVoiceIdState] = useState<string>('');
 
   const targetLangCode = targetLanguage?.code;
+  const prevTargetLangCode = useRef<string | undefined>(undefined);
 
   const refreshAvailableVoices = useCallback(async () => {
     const voices = await Speech.getAvailableVoicesAsync();
@@ -45,6 +46,26 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
     });
     return () => sub.remove();
   }, [refreshAvailableVoices]);
+
+  useEffect(() => {
+    if (prevTargetLangCode.current === undefined) {
+      prevTargetLangCode.current = targetLangCode;
+      return;
+    }
+    if (prevTargetLangCode.current === targetLangCode) return;
+    prevTargetLangCode.current = targetLangCode;
+
+    const autoSwitchVoice = async () => {
+      if (!targetLangCode) return;
+      const voices = await Speech.getAvailableVoicesAsync();
+      const matching = voices.filter((v) => v.language === targetLangCode);
+      if (matching.length > 0 && matching[0]) {
+        setTtsVoiceIdState(matching[0].identifier);
+        await setTtsVoice(matching[0].identifier);
+      }
+    };
+    void autoSwitchVoice();
+  }, [targetLangCode]);
 
   return (
     <Section
