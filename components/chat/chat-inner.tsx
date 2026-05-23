@@ -29,7 +29,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
@@ -38,6 +38,8 @@ import { useChatPersistence } from '@/hooks/use-chat-persistence';
 import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
 import { useTextToSpeech } from '@/hooks/use-text-to-speech';
+import { HIDDEN_SYSTEM_USER_MESSAGE_PREFIX } from '@/constants/messages';
+import { BEGIN_CONVERSATION_MESSAGE } from '@/constants/prompts';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
@@ -56,6 +58,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
+  const conversationStartingMessageSentRef = useRef(false);
 
   const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
 
@@ -128,6 +131,16 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     setTextFieldKey((k) => k + 1);
   };
 
+  // Send conversation starting message
+  useEffect(() => {
+    if (initialMessages.length === 0 && !conversationStartingMessageSentRef.current) {
+      void sendMessage({
+        text: BEGIN_CONVERSATION_MESSAGE,
+      });
+      conversationStartingMessageSentRef.current = true;
+    }
+  }, [initialMessages.length, sendMessage]);
+
   return (
     <Host
       style={{ flex: 1, backgroundColor: resolveColor(bgColor, scheme) }}
@@ -141,13 +154,22 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
             alignment="leading"
             modifiers={[padding({ horizontal: 16, vertical: 12 })]}
           >
-            {messages.map((message) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                onCopySelective={(text) => setCopySelectiveText(text)}
-              />
-            ))}
+            {messages
+              .filter(
+                (message) =>
+                  !(
+                    message.role === 'user' &&
+                    message.parts[0]?.type === 'text' &&
+                    message.parts[0].text.startsWith(HIDDEN_SYSTEM_USER_MESSAGE_PREFIX)
+                  ),
+              )
+              .map((message) => (
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  onCopySelective={(text) => setCopySelectiveText(text)}
+                />
+              ))}
             {isBusy && (
               <HStack spacing={8}>
                 <ProgressView modifiers={[controlSize('small')]} />

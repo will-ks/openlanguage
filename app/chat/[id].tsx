@@ -4,7 +4,7 @@ import { font, foregroundStyle, padding } from '@expo/ui/swift-ui/modifiers';
 import type { DirectChatTransport } from 'ai';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
 import { ChatInner } from '@/components/chat/chat-inner';
 import type { ChatViewProps } from '@/components/chat/types';
@@ -28,7 +28,10 @@ function ChatView({ chatId, initialModelId, scenario, onTitleChange }: ChatViewP
     const init = async () => {
       const parsed = JSON.parse(scenario) as { description: string; title: string };
       const promptSettings = await getPromptSettings();
-      const systemPrompt = getSystemPrompt({ ...promptSettings, conversationScenario: parsed.description });
+      const systemPrompt = getSystemPrompt({
+        ...promptSettings,
+        conversationScenario: parsed.description,
+      });
       const [msgs, t] = await Promise.all([
         loadMessagesFromDb(db, chatId),
         createTransport(db, initialModelId, systemPrompt),

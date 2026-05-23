@@ -1,0 +1,1 @@
+export const HIDDEN_SYSTEM_USER_MESSAGE_PREFIX = '[SYSTEM] ';
