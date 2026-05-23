@@ -12,10 +12,11 @@ import { background, resolveColor } from '@/constants/colors';
 import { deleteChat, getChat, getMessageCount } from '@/db/queries';
 import { createTransport } from '@/lib/ai';
 import { loadMessagesFromDb } from '@/lib/chat-utils';
-import { getDefaultModelId, hasAnyApiKey } from '@/lib/secure-storage';
+import { getDefaultModelId, getPromptSettings, hasAnyApiKey } from '@/lib/secure-storage';
+import { getSystemPrompt } from '@/lib/system-prompt';
 import { safeNumberParse } from '@/lib/validators';
 
-function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
+function ChatView({ chatId, initialModelId, scenario, onTitleChange }: ChatViewProps) {
   const db = useSQLiteContext();
   const [initialMessages, setInitialMessages] = useState<UIMessage[]>([]);
   const [transport, setTransport] = useState<DirectChatTransport | null>(null);
@@ -25,9 +26,12 @@ function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
   useEffect(() => {
     const controller = new AbortController();
     const init = async () => {
+      const parsed = JSON.parse(scenario) as { description: string; title: string };
+      const promptSettings = await getPromptSettings();
+      const systemPrompt = getSystemPrompt({ ...promptSettings, conversationScenario: parsed.description });
       const [msgs, t] = await Promise.all([
         loadMessagesFromDb(db, chatId),
-        createTransport(db, initialModelId),
+        createTransport(db, initialModelId, systemPrompt),
       ]);
       if (controller.signal.aborted) {
         return;
@@ -38,7 +42,7 @@ function ChatView({ chatId, initialModelId, onTitleChange }: ChatViewProps) {
     };
     void init();
     return () => controller.abort();
-  }, [chatId, initialModelId, db]);
+  }, [chatId, initialModelId, scenario, db]);
 
   if (!(ready && transport)) {
     return (
@@ -65,6 +69,7 @@ export default function ChatScreen() {
   const db = useSQLiteContext();
   const [modelId, setModelId] = useState<string | null>(null);
   const [chatTitle, setChatTitle] = useState('');
+  const [chatScenario, setChatScenario] = useState<string>('');
   const { fontScale } = useWindowDimensions();
   const colorSchemeResult = useColorScheme();
   const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
@@ -85,6 +90,7 @@ export default function ChatScreen() {
       }
       if (chat) {
         setChatTitle(chat.title);
+        setChatScenario(chat.scenario ?? '');
       }
       setModelId(defaultModelId);
     };
@@ -166,6 +172,7 @@ export default function ChatScreen() {
           chatId={chatIdNum}
           initialModelId={modelId}
           chatTitle={chatTitle}
+          scenario={chatScenario}
           onTitleChange={(title) => setChatTitle(title)}
         />
       );

@@ -171,3 +171,32 @@ export async function getTargetLanguage(): Promise<Locale | null> {
 export async function setTargetLanguage(locale: Locale): Promise<void> {
   await SecureStore.setItemAsync(TARGET_LANGUAGE_KEY, JSON.stringify(locale));
 }
+
+export interface PromptSettings {
+  username: string | undefined;
+  nativeLanguage: string;
+  targetLanguage: string;
+  skillLevel: SkillLevel;
+  userPracticeFocus: Focus;
+  correctionsEnabled: boolean;
+}
+
+export async function getPromptSettings(): Promise<PromptSettings> {
+  const [username, nativeLocale, targetLocale, skillLevel, focus, correctMe] = await Promise.all([
+    getUsername(),
+    getNativeLanguage(),
+    getTargetLanguage(),
+    getSkillLevel(),
+    getFocus(),
+    getCorrectMe(),
+  ]);
+
+  return {
+    username: username ?? undefined,
+    nativeLanguage: nativeLocale?.name ?? 'English',
+    targetLanguage: targetLocale?.name ?? 'English',
+    skillLevel,
+    userPracticeFocus: focus,
+    correctionsEnabled: correctMe,
+  };
+}

@@ -13,6 +13,7 @@ export interface ChatViewProps {
   chatId: number;
   initialModelId: string;
   chatTitle: string;
+  scenario: string;
   onTitleChange: (title: string) => void;
 }
 
