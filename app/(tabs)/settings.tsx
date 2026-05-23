@@ -18,12 +18,9 @@ import {
   setCorrectMe,
   getSkillLevel,
   setSkillLevel,
-  getFocus,
-  setFocus,
   getUsername,
   setUsername,
   type SkillLevel,
-  type Focus,
 } from '@/lib/secure-storage';
 
 export default function SettingsScreen() {
@@ -33,7 +30,6 @@ export default function SettingsScreen() {
   const [targetLanguage, setTargetLanguageState] = useState<Locale | undefined>();
   const [skillLevel, setSkillLevelState] = useState<SkillLevel>('beginner');
   const [correctMe, setCorrectMeState] = useState(true);
-  const [focus, setFocusState] = useState<Focus>('all');
   const [username, setUsernameState] = useState('');
 
   const loadModels = useCallback(async () => {
@@ -43,20 +39,18 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     const loadLanguages = async () => {
-      const [savedNative, savedTarget, savedSkill, savedCorrect, savedFocus, savedUsername] =
+      const [savedNative, savedTarget, savedSkill, savedCorrect, savedUsername] =
         await Promise.all([
           getNativeLanguage(),
           getTargetLanguage(),
           getSkillLevel(),
           getCorrectMe(),
-          getFocus(),
           getUsername(),
         ]);
       setNativeLanguageState(savedNative ?? undefined);
       setTargetLanguageState(savedTarget ?? undefined);
       setSkillLevelState(savedSkill);
       setCorrectMeState(savedCorrect);
-      setFocusState(savedFocus);
       setUsernameState(savedUsername ?? '');
     };
     void loadLanguages();
@@ -129,20 +123,6 @@ export default function SettingsScreen() {
             <Text modifiers={[tag('beginner')]}>Beginner</Text>
             <Text modifiers={[tag('intermediate')]}>Intermediate</Text>
             <Text modifiers={[tag('advanced')]}>Advanced</Text>
-          </Picker>
-          <Picker
-            selection={focus}
-            onSelectionChange={async (v) => {
-              setFocusState(v as Focus);
-              await setFocus(v as Focus);
-            }}
-            label={'Primary focus'}
-          >
-            <Text modifiers={[tag('vocabulary')]}>Vocabulary</Text>
-            <Text modifiers={[tag('grammar')]}>Grammar</Text>
-            <Text modifiers={[tag('speaking')]}>Speaking</Text>
-            <Text modifiers={[tag('listening')]}>Listening</Text>
-            <Text modifiers={[tag('all')]}>All</Text>
           </Picker>
           <Toggle
             label={'Correct my mistakes'}

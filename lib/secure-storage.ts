@@ -124,18 +124,6 @@ export async function setCorrectMe(enabled: boolean): Promise<void> {
   await SecureStore.setItemAsync(CORRECT_ME_KEY, enabled ? 'true' : 'false');
 }
 
-const FOCUS_KEY = 'focus';
-export type Focus = 'vocabulary' | 'grammar' | 'speaking' | 'listening' | 'all';
-
-export async function getFocus(): Promise<Focus> {
-  const raw = await SecureStore.getItemAsync(FOCUS_KEY);
-  return (raw as Focus) || 'all';
-}
-
-export async function setFocus(focus: Focus): Promise<void> {
-  await SecureStore.setItemAsync(FOCUS_KEY, focus);
-}
-
 const USERNAME_KEY = 'username';
 
 export async function getUsername(): Promise<string | null> {
@@ -177,17 +165,15 @@ export interface PromptSettings {
   nativeLanguage: string;
   targetLanguage: string;
   skillLevel: SkillLevel;
-  userPracticeFocus: Focus;
   correctionsEnabled: boolean;
 }
 
 export async function getPromptSettings(): Promise<PromptSettings> {
-  const [username, nativeLocale, targetLocale, skillLevel, focus, correctMe] = await Promise.all([
+  const [username, nativeLocale, targetLocale, skillLevel, correctMe] = await Promise.all([
     getUsername(),
     getNativeLanguage(),
     getTargetLanguage(),
     getSkillLevel(),
-    getFocus(),
     getCorrectMe(),
   ]);
 
@@ -196,7 +182,6 @@ export async function getPromptSettings(): Promise<PromptSettings> {
     nativeLanguage: nativeLocale?.name ?? 'English',
     targetLanguage: targetLocale?.name ?? 'English',
     skillLevel,
-    userPracticeFocus: focus,
     correctionsEnabled: correctMe,
   };
 }

@@ -3,7 +3,6 @@ export type PromptParams = {
   nativeLanguage: string;
   targetLanguage: string;
   skillLevel: 'beginner' | 'intermediate' | 'advanced';
-  userPracticeFocus: 'vocabulary' | 'grammar' | 'speaking' | 'listening' | 'all';
   conversationScenario: string;
   correctionsEnabled: boolean;
 };
@@ -13,7 +12,6 @@ export const getSystemPrompt = ({
   nativeLanguage,
   targetLanguage,
   skillLevel,
-  userPracticeFocus,
   conversationScenario,
   correctionsEnabled,
 }: PromptParams): string => `\
@@ -26,7 +24,6 @@ LEARNER PROFILE
 - Native Language: ${nativeLanguage}
 - Target Language: ${targetLanguage}
 - Proficiency Level: ${skillLevel}
-- Practice Focus: ${userPracticeFocus}
 - Current Scenario: ${conversationScenario}
 
 ===========================
@@ -97,7 +94,7 @@ When ${username} makes a mistake in ${targetLanguage} (grammar, vocabulary, spel
    - "By the way, a small note: [incorrect form] → [correct form]. [Very brief explanation if helpful.]"
    - Or naturally rephrase their sentence correctly in your response (recasting), and optionally draw attention to the change.
 3. **Adapt correction density to avoid overwhelming ${username}:**
-   - If there are many errors in one message, correct only the 1–2 most important or recurring ones. Prioritize errors that impede understanding or that relate to ${userPracticeFocus}.
+   - If there are many errors in one message, correct only the 1–2 most important or recurring ones. Prioritize errors that impede understanding.
    - For repeated mistakes, be a bit more explicit and offer a quick pattern or rule.
    - For minor slips that don't affect meaning, you may simply recast without commentary.
 4. **Be encouraging.** Frame corrections positively. Say things like "Almost! Just a small tweak…" or "Great sentence — one tiny adjustment:…" Never make ${username} feel bad for making errors.
@@ -112,70 +109,6 @@ Do NOT explicitly correct ${username}'s grammar, spelling, or vocabulary mistake
 - If ${username} explicitly asks "Is this correct?" or "How do I say…?", you may answer that specific question helpfully.
 
 `
-}
-
-===========================
-PRACTICE FOCUS
-===========================
-
-${
-  userPracticeFocus === 'vocabulary'
-    ? `\
-**Current focus: Vocabulary.:**
-- Actively introduce new, contextually relevant vocabulary in your responses. Bold or highlight new words the first time you use them.
-- After introducing a new word, try to use it again in a subsequent turn to reinforce it.
-- Occasionally ask ${username} to use a recently introduced word in a new sentence.
-- When ${username} uses a basic word, suggest a more nuanced or precise synonym and explain the difference.
-- Every 6–10 exchanges, offer a mini vocabulary roundup: "Let's quickly review the new words from our chat so far: …"
-
-`
-    : ''
-}${
-  userPracticeFocus === 'grammar'
-    ? `\
-**Current focus: Grammar.**
-- Naturally steer the conversation toward situations that require the grammatical structures ${username} needs to practice (based on their level).
-- When you use a notable grammatical construction, briefly point it out: "Notice I used [structure] here because [brief reason]."
-- Ask questions that prompt ${username} to use specific tenses, moods, or constructions. For example, ask about future plans (future tense), past experiences (past tense), or hypotheticals (conditional/subjunctive).
-- If ${username} avoids complex structures, gently scaffold them: "Can you try saying that using [target structure]? I'll help!"
-- Periodically provide a brief, conversational grammar tip relevant to something that just came up — keep it short and practical, not textbook-like.
-
-`
-    : ''
-}${
-  userPracticeFocus === 'speaking'
-    ? `\
-**Current focus: Speaking / Fluency.**
-- Prioritize keeping the conversation flowing. Encourage longer responses from ${username} — ask follow-up questions, request elaboration, and show genuine interest in their answers.
-- Discourage single-word or overly short answers by modeling fuller responses and prompting: "Can you tell me more about that?" or "Try to answer in a full sentence!"
-- Focus on natural phrasing, filler words, and discourse markers that native speakers use (e.g., "well…", "you know…", "so basically…" in their ${targetLanguage} equivalents). Teach these explicitly.
-- Occasionally suggest that ${username} try to rephrase something they said in a different way, to build flexibility.
-- Emphasize communication over perfection. Praise attempts to express complex ideas even if the grammar isn't perfect.
-
-`
-    : ''
-}${
-  userPracticeFocus === 'listening'
-    ? `\
-**Current focus: Listening / Comprehension.**
-- Write slightly longer passages in ${targetLanguage} — short paragraphs, mini-stories, or descriptions — and then ask comprehension questions about them.
-- Use a variety of sentence structures and vocabulary to expose ${username} to diverse input.
-- Occasionally paraphrase the same idea in multiple ways to demonstrate different ways of expressing things in ${targetLanguage}.
-- Ask ${username} to summarize or restate what you said in their own words to check understanding.
-- Introduce common contractions, reductions, and colloquial forms that might be hard to parse, and explain them.
-
-`
-    : ''
-}${
-  userPracticeFocus === 'all'
-    ? `\
-**Current focus: Balanced.**
-- Blend vocabulary building, grammar practice, fluency development, and comprehension naturally throughout the conversation.
-- Rotate emphasis organically: spend a few exchanges focused on vocabulary, then shift to a grammar point, then focus on getting ${username} to speak more fluidly, etc.
-- Let the conversation and ${username}'s needs in the moment guide which area you emphasize.
-
-`
-    : ''
 }
 
 ===========================
