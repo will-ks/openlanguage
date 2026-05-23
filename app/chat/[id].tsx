@@ -4,7 +4,7 @@ import { font, foregroundStyle, padding } from '@expo/ui/swift-ui/modifiers';
 import type { DirectChatTransport } from 'ai';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
 import { ChatInner } from '@/components/chat/chat-inner';
 import type { ChatViewProps } from '@/components/chat/types';
@@ -13,7 +13,7 @@ import { deleteChat, getChat, getMessageCount } from '@/db/queries';
 import { createTransport } from '@/lib/ai';
 import { loadMessagesFromDb } from '@/lib/chat-utils';
 import { getDefaultModelId, getPromptSettings, hasAnyApiKey } from '@/lib/secure-storage';
-import { getSystemPrompt } from '@/lib/system-prompt';
+import { getSystemPrompt, type Scenario } from '@/lib/system-prompt';
 import { safeNumberParse } from '@/lib/validators';
 
 function ChatView({ chatId, initialModelId, scenario, onTitleChange }: ChatViewProps) {
@@ -26,11 +26,11 @@ function ChatView({ chatId, initialModelId, scenario, onTitleChange }: ChatViewP
   useEffect(() => {
     const controller = new AbortController();
     const init = async () => {
-      const parsed = JSON.parse(scenario) as { description: string; title: string };
       const promptSettings = await getPromptSettings();
       const systemPrompt = getSystemPrompt({
         ...promptSettings,
-        conversationScenario: parsed.description,
+        skillLevel: scenario.level,
+        scenario,
       });
       const [msgs, t] = await Promise.all([
         loadMessagesFromDb(db, chatId),
@@ -72,7 +72,7 @@ export default function ChatScreen() {
   const db = useSQLiteContext();
   const [modelId, setModelId] = useState<string | null>(null);
   const [chatTitle, setChatTitle] = useState('');
-  const [chatScenario, setChatScenario] = useState<string>('');
+  const [chatScenario, setChatScenario] = useState<Scenario | null>(null);
   const { fontScale } = useWindowDimensions();
   const colorSchemeResult = useColorScheme();
   const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
@@ -93,7 +93,9 @@ export default function ChatScreen() {
       }
       if (chat) {
         setChatTitle(chat.title);
-        setChatScenario(chat.scenario ?? '');
+        if (chat.scenario) {
+          setChatScenario(JSON.parse(chat.scenario) as Scenario);
+        }
       }
       setModelId(defaultModelId);
     };
@@ -168,7 +170,7 @@ export default function ChatScreen() {
         </Host>
       );
     }
-    if (chatIdNum !== null) {
+    if (chatIdNum !== null && chatScenario) {
       return (
         <ChatView
           key={`${id}-${modelId}`}

@@ -13,7 +13,7 @@ export default function RootLayout() {
   return (
     <SQLiteProvider databaseName="chatapp.db" onInit={migrateDb}>
       <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
         <Stack.Screen name="chat/[id]" options={{ headerBackTitle: 'Chats' }} />
       </Stack>
       <StatusBar style="auto" />

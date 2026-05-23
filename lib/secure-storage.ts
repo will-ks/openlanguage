@@ -101,18 +101,6 @@ export async function setTtsVoice(identifier: string): Promise<void> {
   await SecureStore.setItemAsync(TTS_VOICE_KEY, identifier);
 }
 
-const SKILL_LEVEL_KEY = 'skill_level';
-export type SkillLevel = 'beginner' | 'intermediate' | 'advanced';
-
-export async function getSkillLevel(): Promise<SkillLevel> {
-  const raw = await SecureStore.getItemAsync(SKILL_LEVEL_KEY);
-  return (raw as SkillLevel) || 'beginner';
-}
-
-export async function setSkillLevel(level: SkillLevel): Promise<void> {
-  await SecureStore.setItemAsync(SKILL_LEVEL_KEY, level);
-}
-
 const CORRECT_ME_KEY = 'correct_me';
 
 export async function getCorrectMe(): Promise<boolean> {
@@ -164,16 +152,14 @@ export interface PromptSettings {
   username: string | undefined;
   nativeLanguage: string;
   targetLanguage: string;
-  skillLevel: SkillLevel;
   correctionsEnabled: boolean;
 }
 
 export async function getPromptSettings(): Promise<PromptSettings> {
-  const [username, nativeLocale, targetLocale, skillLevel, correctMe] = await Promise.all([
+  const [username, nativeLocale, targetLocale, correctMe] = await Promise.all([
     getUsername(),
     getNativeLanguage(),
     getTargetLanguage(),
-    getSkillLevel(),
     getCorrectMe(),
   ]);
 
@@ -181,7 +167,6 @@ export async function getPromptSettings(): Promise<PromptSettings> {
     username: username ?? undefined,
     nativeLanguage: nativeLocale?.name ?? 'English',
     targetLanguage: targetLocale?.name ?? 'English',
-    skillLevel,
     correctionsEnabled: correctMe,
   };
 }

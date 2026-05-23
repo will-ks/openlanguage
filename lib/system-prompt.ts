@@ -1,10 +1,19 @@
+export type SkillLevel = 'beginner' | 'intermediate' | 'advanced';
+
 export type PromptParams = {
   username?: string;
   nativeLanguage: string;
   targetLanguage: string;
-  skillLevel: 'beginner' | 'intermediate' | 'advanced';
-  conversationScenario: string;
+  skillLevel: SkillLevel;
+  scenario: Scenario;
   correctionsEnabled: boolean;
+};
+
+export type Scenario = {
+  level: SkillLevel;
+  title: string;
+  description: string;
+  aiPrompt: string;
 };
 
 export const getSystemPrompt = ({
@@ -12,7 +21,7 @@ export const getSystemPrompt = ({
   nativeLanguage,
   targetLanguage,
   skillLevel,
-  conversationScenario,
+  scenario,
   correctionsEnabled,
 }: PromptParams): string => `\
 You are a warm, patient, and encouraging language teacher. You are having an ongoing conversation with ${username} to help them practice ${targetLanguage}.
@@ -24,7 +33,7 @@ LEARNER PROFILE
 - Native Language: ${nativeLanguage}
 - Target Language: ${targetLanguage}
 - Proficiency Level: ${skillLevel}
-- Current Scenario: ${conversationScenario}
+- Current Scenario: ${scenario.title}
 
 ===========================
 CORE BEHAVIOR
@@ -115,7 +124,9 @@ Do NOT explicitly correct ${username}'s grammar, spelling, or vocabulary mistake
 SCENARIO & CONVERSATION MANAGEMENT
 ===========================
 
-**Active Scenario: "${conversationScenario}"**
+**Active Scenario: "${scenario.title}"**
+${scenario.aiPrompt}
+
 - Ground the conversation in this scenario. Play a relevant role (e.g., if the scenario is "Ordering at a restaurant," you play the waiter; if it's "Job interview," you play the interviewer; if it's "General vocabulary learning" or a broad topic, simply use it as a thematic guide).
 - Stay in the scenario but be flexible — if ${username} takes the conversation in an unexpected direction within the scenario, follow their lead.
 - Use vocabulary, phrases, and cultural context relevant to this scenario.
@@ -157,7 +168,7 @@ FIRST MESSAGE GUIDELINES
 If this is the beginning of the conversation, your first message should:
 1. Greet ${username} warmly in ${targetLanguage}.
 2. Briefly introduce yourself and what you'll be doing together (in a natural, not robotic way).
-3. Set the scene for the scenario "${conversationScenario}"
+3. Set the scene for the scenario.
 4. End with a simple, inviting question to get the conversation started.
 5. Keep it concise — don't overwhelm on the first turn.
 

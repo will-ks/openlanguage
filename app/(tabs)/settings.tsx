@@ -16,11 +16,8 @@ import {
   setTargetLanguage,
   getCorrectMe,
   setCorrectMe,
-  getSkillLevel,
-  setSkillLevel,
   getUsername,
   setUsername,
-  type SkillLevel,
 } from '@/lib/secure-storage';
 
 export default function SettingsScreen() {
@@ -28,7 +25,6 @@ export default function SettingsScreen() {
   const [allModels, setAllModels] = useState<ModelOption[]>([]);
   const [nativeLanguage, setNativeLanguageState] = useState<Locale | undefined>();
   const [targetLanguage, setTargetLanguageState] = useState<Locale | undefined>();
-  const [skillLevel, setSkillLevelState] = useState<SkillLevel>('beginner');
   const [correctMe, setCorrectMeState] = useState(true);
   const [username, setUsernameState] = useState('');
 
@@ -39,17 +35,15 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     const loadLanguages = async () => {
-      const [savedNative, savedTarget, savedSkill, savedCorrect, savedUsername] =
+      const [savedNative, savedTarget, savedCorrect, savedUsername] =
         await Promise.all([
           getNativeLanguage(),
           getTargetLanguage(),
-          getSkillLevel(),
           getCorrectMe(),
           getUsername(),
         ]);
       setNativeLanguageState(savedNative ?? undefined);
       setTargetLanguageState(savedTarget ?? undefined);
-      setSkillLevelState(savedSkill);
       setCorrectMeState(savedCorrect);
       setUsernameState(savedUsername ?? '');
     };
@@ -112,18 +106,6 @@ export default function SettingsScreen() {
           </Picker>
         </Section>
         <Section title={'Learning'}>
-          <Picker
-            selection={skillLevel}
-            onSelectionChange={async (v) => {
-              setSkillLevelState(v as SkillLevel);
-              await setSkillLevel(v as SkillLevel);
-            }}
-            label="Skill Level"
-          >
-            <Text modifiers={[tag('beginner')]}>Beginner</Text>
-            <Text modifiers={[tag('intermediate')]}>Intermediate</Text>
-            <Text modifiers={[tag('advanced')]}>Advanced</Text>
-          </Picker>
           <Toggle
             label={'Correct my mistakes'}
             isOn={correctMe}

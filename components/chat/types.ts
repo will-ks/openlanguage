@@ -1,5 +1,6 @@
 import type { UIMessage } from '@ai-sdk/react';
 import type { DirectChatTransport } from 'ai';
+import type { Scenario } from '@/lib/system-prompt';
 
 export interface PendingFile {
   id: number;
@@ -13,7 +14,7 @@ export interface ChatViewProps {
   chatId: number;
   initialModelId: string;
   chatTitle: string;
-  scenario: string;
+  scenario: Scenario;
   onTitleChange: (title: string) => void;
 }
 

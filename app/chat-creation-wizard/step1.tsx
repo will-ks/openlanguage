@@ -1,22 +1,28 @@
 import { Button, Host, List, Section, Text } from '@expo/ui/swift-ui';
 import { buttonStyle, font, listStyle } from '@expo/ui/swift-ui/modifiers';
 import { Stack, router } from 'expo-router';
-import { SCENARIOS } from '@/constants/scenarios';
+import type { SkillLevel } from '@/lib/system-prompt';
+
+const LEVELS: { value: SkillLevel; label: string }[] = [
+  { value: 'beginner', label: 'Beginner' },
+  { value: 'intermediate', label: 'Intermediate' },
+  { value: 'advanced', label: 'Advanced' },
+];
 
 export default function WizardStep1Screen() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Choose a Scenario' }} />
+      <Stack.Screen options={{ title: 'Choose a Level' }} />
       <Host style={{ flex: 1 }}>
         <List modifiers={[listStyle('insetGrouped')]}>
           <Section>
-            {SCENARIOS.map((scenario, index) => (
+            {LEVELS.map((level) => (
               <Button
-                key={scenario.category}
-                onPress={() => router.push(`/chat-creation-wizard/step2?categoryIndex=${index}`)}
+                key={level.value}
+                onPress={() => router.push(`/chat-creation-wizard/step2?level=${level.value}`)}
                 modifiers={[buttonStyle('plain')]}
               >
-                <Text modifiers={[font({ size: 17 })]}>{scenario.category}</Text>
+                <Text modifiers={[font({ size: 17 })]}>{level.label}</Text>
               </Button>
             ))}
           </Section>

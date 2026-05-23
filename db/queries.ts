@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import type { Scenario } from '@/lib/system-prompt';
 
 export interface CachedModelRow {
   id: string;
@@ -34,7 +35,7 @@ export interface ChatWithLastMessage extends ChatRow {
 export async function createChat(
   db: SQLiteDatabase,
   title: string,
-  scenario: { title: string; description: string },
+  scenario: Scenario,
 ): Promise<number> {
   try {
     const result = await db.runAsync(
