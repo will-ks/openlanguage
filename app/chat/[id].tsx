@@ -64,7 +64,7 @@ export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const [modelId, setModelId] = useState<string | null>(null);
-  const [chatTitle, setChatTitle] = useState('Chat');
+  const [chatTitle, setChatTitle] = useState('');
   const { fontScale } = useWindowDimensions();
   const colorSchemeResult = useColorScheme();
   const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
@@ -124,45 +124,54 @@ export default function ChatScreen() {
     };
   }, [id, db]);
 
-  if (!modelId) {
-    return (
-      <Host style={{ flex: 1 }}>
-        <VStack alignment="center" spacing={8}>
-          <ProgressView />
-        </VStack>
-      </Host>
-    );
-  }
-
-  if (!hasKey) {
-    return (
-      <Host style={{ flex: 1 }}>
-        <VStack alignment="center" spacing={8} modifiers={[padding({ all: 16 })]}>
-          <Text
-            modifiers={[
-              font({ size: Math.round(18 * fontScale) }),
-              foregroundStyle({ type: 'color', color: 'label' }),
-            ]}
-          >
-            API Key Required
-          </Text>
-          <Text
-            modifiers={[
-              font({ size: Math.round(14 * fontScale) }),
-              foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
-            ]}
-          >
-            Please add an API key for any provider in Settings to get started.
-          </Text>
-        </VStack>
-      </Host>
-    );
-  }
-
   const chatIdNum = safeNumberParse(id);
-  if (chatIdNum === null) {
+  const renderBody = () => {
+    if (!modelId) {
+      return (
+        <Host style={{ flex: 1 }}>
+          <VStack alignment="center" spacing={8}>
+            <ProgressView />
+          </VStack>
+        </Host>
+      );
+    }
+    if (!hasKey) {
+      return (
+        <Host style={{ flex: 1 }}>
+          <VStack alignment="center" spacing={8} modifiers={[padding({ all: 16 })]}>
+            <Text
+              modifiers={[
+                font({ size: Math.round(18 * fontScale) }),
+                foregroundStyle({ type: 'color', color: 'label' }),
+              ]}
+            >
+              API Key Required
+            </Text>
+            <Text
+              modifiers={[
+                font({ size: Math.round(14 * fontScale) }),
+                foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+              ]}
+            >
+              Please add an API key for any provider in Settings to get started.
+            </Text>
+          </VStack>
+        </Host>
+      );
+    }
+    if (chatIdNum !== null) {
+      return (
+        <ChatView
+          key={`${id}-${modelId}`}
+          chatId={chatIdNum}
+          initialModelId={modelId}
+          chatTitle={chatTitle}
+          onTitleChange={(title) => setChatTitle(title)}
+        />
+      );
+    }
     return null;
-  }
+  };
 
   return (
     <>
@@ -176,13 +185,7 @@ export default function ChatScreen() {
           contentStyle: { backgroundColor: resolveColor(background, scheme) },
         }}
       />
-      <ChatView
-        key={`${id}-${modelId}`}
-        chatId={chatIdNum}
-        initialModelId={modelId}
-        chatTitle={chatTitle}
-        onTitleChange={(title) => setChatTitle(title)}
-      />
+      {renderBody()}
     </>
   );
 }
