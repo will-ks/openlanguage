@@ -101,6 +101,55 @@ export async function setTtsVoice(identifier: string): Promise<void> {
   await SecureStore.setItemAsync(TTS_VOICE_KEY, identifier);
 }
 
+const SKILL_LEVEL_KEY = 'skill_level';
+export type SkillLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export async function getSkillLevel(): Promise<SkillLevel> {
+  const raw = await SecureStore.getItemAsync(SKILL_LEVEL_KEY);
+  return (raw as SkillLevel) || 'beginner';
+}
+
+export async function setSkillLevel(level: SkillLevel): Promise<void> {
+  await SecureStore.setItemAsync(SKILL_LEVEL_KEY, level);
+}
+
+const CORRECT_ME_KEY = 'correct_me';
+
+export async function getCorrectMe(): Promise<boolean> {
+  const val = await SecureStore.getItemAsync(CORRECT_ME_KEY);
+  return val !== 'false';
+}
+
+export async function setCorrectMe(enabled: boolean): Promise<void> {
+  await SecureStore.setItemAsync(CORRECT_ME_KEY, enabled ? 'true' : 'false');
+}
+
+const FOCUS_KEY = 'focus';
+export type Focus = 'vocabulary' | 'grammar' | 'speaking' | 'listening' | 'all';
+
+export async function getFocus(): Promise<Focus> {
+  const raw = await SecureStore.getItemAsync(FOCUS_KEY);
+  return (raw as Focus) || 'all';
+}
+
+export async function setFocus(focus: Focus): Promise<void> {
+  await SecureStore.setItemAsync(FOCUS_KEY, focus);
+}
+
+const USERNAME_KEY = 'username';
+
+export async function getUsername(): Promise<string | null> {
+  return await SecureStore.getItemAsync(USERNAME_KEY);
+}
+
+export async function setUsername(name: string): Promise<void> {
+  await SecureStore.setItemAsync(USERNAME_KEY, name);
+}
+
+export async function deleteUsername(): Promise<void> {
+  await SecureStore.deleteItemAsync(USERNAME_KEY);
+}
+
 const NATIVE_LANGUAGE_KEY = 'native_language';
 
 export async function getNativeLanguage(): Promise<Locale | null> {
