@@ -1,0 +1,68 @@
+import { Button, Host, Image, Picker, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { buttonStyle, font, foregroundStyle, frame, tag } from '@expo/ui/swift-ui/modifiers';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { primary } from '@/constants/colors';
+import { useOnboarding } from '@/components/onboarding/onboarding-context';
+import type { ProviderId } from '@/lib/secure-storage';
+
+const PROVIDERS: { id: ProviderId; label: string }[] = [
+  { id: 'openrouter', label: 'OpenRouter' },
+  { id: 'openai', label: 'OpenAI' },
+  { id: 'zhipu', label: 'Zhipu AI (Z.AI)' },
+  { id: 'minimax', label: 'MiniMax' },
+];
+
+export default function ProviderStep() {
+  const insets = useSafeAreaInsets();
+  const { provider, setProvider } = useOnboarding();
+
+  return (
+    <Host
+      style={{
+        flex: 1,
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+        paddingHorizontal: 20,
+      }}
+    >
+      <VStack
+        spacing={0}
+        modifiers={[
+          frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
+        ]}
+      >
+        <Spacer />
+
+        <VStack spacing={24} alignment="center">
+          <Image systemName="server.rack" size={48} color={primary} />
+          <VStack spacing={4} alignment="center">
+            <Text modifiers={[font({ weight: 'semibold', size: 22 })]}>Choose Your Provider</Text>
+            <Text
+              modifiers={[
+                foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                font({ size: 15 }),
+              ]}
+            >
+              Select the AI service you'd like to use
+            </Text>
+          </VStack>
+          <Picker selection={provider} onSelectionChange={(v) => setProvider(v)} label="Provider">
+            {PROVIDERS.map((p) => (
+              <Text key={p.id} modifiers={[tag(p.id)]}>
+                {p.label}
+              </Text>
+            ))}
+          </Picker>
+          <Button
+            label="Next"
+            onPress={() => router.push('/onboarding/api-key')}
+            modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
+          />
+        </VStack>
+
+        <Spacer />
+      </VStack>
+    </Host>
+  );
+}

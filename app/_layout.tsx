@@ -15,6 +15,10 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
         <Stack.Screen name="chat/[id]" options={{ headerBackTitle: 'Chats' }} />
+        <Stack.Screen
+          name="onboarding"
+          options={{ presentation: 'fullScreenModal', headerShown: false }}
+        />
       </Stack>
       <StatusBar style="auto" />
     </SQLiteProvider>

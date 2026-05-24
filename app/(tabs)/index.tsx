@@ -21,7 +21,7 @@ import { type ChatWithLastMessage, deleteChat, getChatsWithLastMessage } from '@
 import { onChatUpdated } from '@/lib/chat-events';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
-import { hasAnyApiKey } from '@/lib/secure-storage';
+import { getOnboardingCompleted, hasAnyApiKey } from '@/lib/secure-storage';
 import { safeJsonParse } from '@/lib/validators';
 
 interface MessagePart {
@@ -58,14 +58,20 @@ export default function ChatListScreen() {
   const { fontScale } = useWindowDimensions();
 
   const loadChats = useCallback(async () => {
-    const [result, allModels, anyKey] = await Promise.all([
+    const [result, allModels, anyKey, onboardingDone] = await Promise.all([
       getChatsWithLastMessage(db),
       getAllModels(db),
       hasAnyApiKey(),
+      getOnboardingCompleted(),
     ]);
     setChats(result);
     setModels(allModels);
     setHasProviders(anyKey);
+
+    if (!onboardingDone && !anyKey) {
+      router.replace('/onboarding' as RelativePathString);
+      return;
+    }
   }, [db]);
 
   useFocusEffect(

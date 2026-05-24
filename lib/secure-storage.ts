@@ -101,6 +101,17 @@ export async function setTtsVoice(identifier: string): Promise<void> {
   await SecureStore.setItemAsync(TTS_VOICE_KEY, identifier);
 }
 
+const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
+
+export async function getOnboardingCompleted(): Promise<boolean> {
+  const val = await SecureStore.getItemAsync(ONBOARDING_COMPLETED_KEY);
+  return val === 'true';
+}
+
+export async function setOnboardingCompleted(): Promise<void> {
+  await SecureStore.setItemAsync(ONBOARDING_COMPLETED_KEY, 'true');
+}
+
 const CORRECT_ME_KEY = 'correct_me';
 
 export async function getCorrectMe(): Promise<boolean> {
