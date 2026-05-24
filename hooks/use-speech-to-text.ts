@@ -3,13 +3,23 @@ import { useCallback, useState } from 'react';
 
 interface UseSpeechToTextOptions {
   onResult: (transcript: string, isFinal: boolean) => void;
+  onEnd?: () => void;
 }
 
-export function useSpeechToText({ onResult }: UseSpeechToTextOptions) {
+class SpeechRecognitionPermissionNotGrantedError extends Error {
+  code = 'speech-recognition-permission-not-granted';
+}
+
+export function useSpeechToText({ onResult, onEnd }: UseSpeechToTextOptions) {
   const [recognizing, setRecognizing] = useState(false);
 
-  useSpeechRecognitionEvent('start', () => setRecognizing(true));
-  useSpeechRecognitionEvent('end', () => setRecognizing(false));
+  useSpeechRecognitionEvent('start', () => {
+    setRecognizing(true);
+  });
+  useSpeechRecognitionEvent('end', () => {
+    setRecognizing(false);
+    onEnd?.();
+  });
   useSpeechRecognitionEvent('result', (event) => {
     const transcript = event.results[0]?.transcript ?? '';
     onResult(transcript, event.isFinal);
@@ -19,7 +29,7 @@ export function useSpeechToText({ onResult }: UseSpeechToTextOptions) {
   const start = useCallback(async () => {
     const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!result.granted) {
-      return;
+      throw new SpeechRecognitionPermissionNotGrantedError();
     }
     ExpoSpeechRecognitionModule.start({
       lang: 'en-US',

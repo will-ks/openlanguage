@@ -29,7 +29,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
@@ -56,18 +56,24 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
   const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
+  const ignoreSpeechResultsRef = useRef(false);
 
   const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
+
+  const handleSpeechResult = useCallback((transcript: string) => {
+    if (ignoreSpeechResultsRef.current) {
+      return;
+    }
+    setInputText(transcript);
+    setTextFieldKey((k) => k + 1);
+  }, []);
 
   const {
     recognizing,
     start: startSpeech,
     stop: stopSpeech,
   } = useSpeechToText({
-    onResult: (transcript) => {
-      setInputText(transcript);
-      setTextFieldKey((k) => k + 1);
-    },
+    onResult: handleSpeechResult,
   });
 
   const { messages, setMessages, sendMessage, status, stop } = useChat({
@@ -94,13 +100,34 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
 
   const isBusy = status === 'submitted' || status === 'streaming';
 
-  const handleSend = async () => {
+  const handleStop = useCallback(() => {
+    if (status === 'submitted' || status === 'streaming') {
+      stop();
+      ignoreSpeechResultsRef.current = true;
+    }
+  }, [status, stop]);
+
+  const handleCopySelective = useCallback((text: string) => {
+    setCopySelectiveText(text);
+  }, []);
+
+  const handleDismissCopyModal = useCallback(() => {
+    setCopySelectiveText(null);
+  }, []);
+
+  const handleStartSpeech = useCallback(() => {
+    ignoreSpeechResultsRef.current = false;
+    startSpeech().catch(console.error);
+  }, [startSpeech]);
+
+  const handleSend = useCallback(async () => {
     const text = inputText.trim();
     if (!(text || pendingFiles.length > 0) || isBusy) {
       return;
     }
 
     await stopSpeaking();
+    ignoreSpeechResultsRef.current = true;
 
     const parts = [];
     for (const file of pendingFiles) {
@@ -119,14 +146,24 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
       sendMessage({
         text: text || '',
         files: pendingFiles,
-      });
+      }).catch(console.error);
       clearFiles();
     } else {
-      sendMessage({ text });
+      sendMessage({ text }).catch(console.error);
     }
     setInputText('');
     setTextFieldKey((k) => k + 1);
-  };
+  }, [
+    inputText,
+    pendingFiles,
+    isBusy,
+    stopSpeaking,
+    saveUserMessage,
+    recognizing,
+    stopSpeech,
+    sendMessage,
+    clearFiles,
+  ]);
 
   return (
     <Host
@@ -145,7 +182,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               <MessageBubble
                 key={message.id}
                 message={message}
-                onCopySelective={(text) => setCopySelectiveText(text)}
+                onCopySelective={handleCopySelective}
               />
             ))}
             {isBusy && (
@@ -261,7 +298,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
             <Button
               label="Speech"
               systemImage="mic"
-              onPress={startSpeech}
+              onPress={handleStartSpeech}
               modifiers={[
                 buttonStyle('borderless'),
                 labelStyle('iconOnly'),
@@ -276,11 +313,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
             <Button
               label="Stop"
               systemImage="stop.circle.fill"
-              onPress={() => {
-                if (status === 'submitted' || status === 'streaming') {
-                  stop();
-                }
-              }}
+              onPress={handleStop}
               modifiers={[
                 buttonStyle('borderless'),
                 labelStyle('iconOnly'),
@@ -308,7 +341,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         visible={copySelectiveText !== null}
         animationType="slide"
         presentationStyle="pageSheet"
-        onRequestClose={() => setCopySelectiveText(null)}
+        onRequestClose={handleDismissCopyModal}
       >
         <Host style={{ flex: 1 }} useViewportSizeMeasurement>
           <VStack spacing={12} alignment="leading" modifiers={[padding({ all: 16 })]}>
@@ -317,7 +350,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               <Button
                 label="Close"
                 systemImage="xmark.circle.fill"
-                onPress={() => setCopySelectiveText(null)}
+                onPress={handleDismissCopyModal}
                 modifiers={[buttonStyle('borderless'), labelStyle('iconOnly')]}
               />
             </HStack>
