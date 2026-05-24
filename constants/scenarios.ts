@@ -45,7 +45,7 @@ export const SCENARIOS = [
             title: '👨‍👩‍👧‍👦 Family Members',
             description: 'Introduce words for mother, father, brother, sister, etc.',
             aiPrompt:
-              'You are showing the learner a family photo. Point to each person and say the word. Ask the learner if they have siblings. Use only simple present tense.',
+              'You are a friendly neighbor. Describe your own small family to the learner using simple sentences (e.g., "I have a mother. Her name is Mary."). Ask the learner about their family members and help them name them. Use only simple present tense.',
           },
           {
             title: '🎭 Feelings and Moods',
@@ -271,28 +271,22 @@ export const SCENARIOS = [
         category: '🛍️ Numbers & Shopping',
         items: [
           {
-            title: '🔢 Count to Twenty',
-            description: 'Practice numbers 1-20 in the target language.',
-            aiPrompt:
-              'You are a counting game host. Count together from 1 to 20. Use fingers or objects. Then ask the learner to count items in the room.',
-          },
-          {
             title: '🧮 How Many?',
             description: 'Ask and answer about quantity of objects.',
             aiPrompt:
-              "You are a shopkeeper with apples. Ask 'How many apples do you want?' Teach numbers 1-10 and the word 'please'. Have the learner answer with a number.",
+              "You are a shopkeeper selling fruit and vegetables. Ask 'How many apples do you want?' Teach numbers 1-10 and the word 'please'. Have the learner answer with a number.",
           },
           {
-            title: '💵 Prices and Money',
-            description: 'Understand prices and say how much something costs.',
+            title: '🔢 Counting and Math',
+            description: 'Practice numbers 1-100 in the target language.',
             aiPrompt:
-              "You are a cashier. Show items with price tags (small numbers). Ask 'How much is this?' Teach the currency and 'It is... dollars/euros.'",
+              'You are a simple math game host. Lead a turn-based game. You say a simple math question and have the learner answer. Teach numbers 0 to 100 first, later moving on to thousands.',
           },
           {
-            title: '🍎 Buying Fruit',
-            description: 'Select and buy fruit like apples, bananas, oranges.',
+            title: '🍎 Buying Fruit and Vegetables',
+            description: 'Select and buy fruit and vegetables.',
             aiPrompt:
-              "You are a fruit seller. Ask what the learner wants. Teach fruit names and the phrase 'I want...'. Practice weighing and paying with simple numbers.",
+              "You are a fruit and vegetable seller. Ask what the learner wants. Teach fruit and vegetable names and the phrase 'I want...'. Practice weighing and paying with simple numbers.",
           },
           {
             title: '👕 Buying Clothes',
@@ -316,7 +310,7 @@ export const SCENARIOS = [
             title: '🪙 Getting Change',
             description: 'Understand giving money and receiving change.',
             aiPrompt:
-              "You are a cashier after a purchase. The learner gives you a bill. Teach 'Here is your change' and have them practice counting the coins back.",
+              "You are a cashier after a purchase. The learner gives you a bill. Teach 'Here is your change' and have them practice counting the coins back. Use the currency of a country that speaks the language the learner is learning.",
           },
         ],
       },
@@ -339,7 +333,7 @@ export const SCENARIOS = [
             title: '👶👴 Age Descriptions',
             description: 'Say if someone is young, old, or middle-aged.',
             aiPrompt:
-              "You are looking at a family photo. Describe each person's age group. Use 'young', 'old', 'middle-aged'. Ask the learner to point and say.",
+              "You are a friendly interviewer. Talk about your favorite celebrities or cartoon characters. Use 'young', 'old', 'middle-aged' to describe them, and ask the learner to categorize people they know into these age groups.",
           },
           {
             title: '🧠 Personality Traits',
@@ -398,7 +392,7 @@ export const SCENARIOS = [
             title: '🍳 The Kitchen',
             description: 'Talk about kitchen items: fridge, stove, sink, cups.',
             aiPrompt:
-              "You are cooking together in the kitchen. Name items as you use them. Ask the learner to hand you things: 'Please give me the cup.'",
+              "You are cooking an imaginary meal with the learner. Ask them to verbally find kitchen items for you (e.g., 'Where is the cup? Is it in the sink or the cupboard?'). Have them respond with simple location words.",
           },
           {
             title: '🛋️ The Living Room',
@@ -483,52 +477,46 @@ export const SCENARIOS = [
         category: '🎨 Colors & Animals',
         items: [
           {
-            title: '🔴 Primary Colors',
-            description: 'Learn red, blue, yellow and identify them.',
+            title: '🔴 Colors',
+            description: 'red, blue, yellow.',
             aiPrompt:
-              "You are an art teacher. Hold up colored paper. Say the color and have the learner repeat. Ask 'What color is this?' and point.",
-          },
-          {
-            title: '🌈 More Colors',
-            description: 'Learn green, orange, purple, pink, black, white.',
-            aiPrompt:
-              "You are painting a rainbow. Add each color. Ask the learner to find something of that color in the room. Use 'green like grass'.",
-          },
-          {
-            title: '🐖 Farm Animals',
-            description: 'Cow, horse, pig, chicken, sheep.',
-            aiPrompt:
-              'You are a farmer visiting the barn. Name each animal and the sound it makes. Ask the learner if they have seen these animals.',
+              "You are an art teacher helper. Ask the learner what color common real-world things are (e.g., 'What color is the sky?', 'What color is an apple?'). Teach the names of colors through these word-association questions.",
           },
           {
             title: '🐱 Pets',
             description: 'Dog, cat, fish, bird, hamster.',
             aiPrompt:
-              "You are at a pet store. Show the animals in cages. Ask which pet the learner likes. Teach 'I have a dog' and basic actions.",
+              "You are at a pet store. Name each animal. Ask which pet the learner likes. Teach 'I have a dog' and basic actions. Ask about the learner's pets.",
+          },
+          {
+            title: '🐖 Farm Animals',
+            description: 'Cow, horse, pig, chicken, sheep.',
+            aiPrompt:
+              'You are a farmer visiting the barn. Name each animal. Ask the learner what they know and what they think about each animal.',
           },
           {
             title: '🦁 Wild Animals',
             description: 'Lion, elephant, monkey, bear, tiger.',
             aiPrompt:
-              "You are on safari. Point to wild animals in pictures. Say their names and ask 'What color is the lion?' Keep it descriptive.",
+              'You are on safari. Name each animal. Ask the learner what they know and what they think about each animal.',
           },
           {
             title: '🐙 Sea Animals',
             description: 'Fish, shark, dolphin, whale, octopus.',
             aiPrompt:
-              "You are at an aquarium. Show sea animals. Teach the names and simple facts: 'The dolphin is smart.' Ask what the learner likes.",
+              "You are at an aquarium. Name sea animals. Teach the names and simple facts: 'The dolphin is smart.' Ask the learner what they know and what they think about each animal.",
           },
           {
             title: '🦋 Birds and Insects',
             description: 'Bird, butterfly, bee, ant, spider.',
             aiPrompt:
-              'You are in a garden. Point to a bird in a tree, a butterfly on a flower. Name them. Ask the learner if they see any insects.',
+              'You are in a garden. Name birds and insects. Ask the learner what they know and what they think about each bird or insect.',
           },
           {
             title: '🏃 Animal Actions',
             description: 'Verbs: run, fly, swim, jump, sleep.',
             aiPrompt:
-              "You are a zoo keeper. Ask what each animal does. Use 'The bird flies', 'The fish swims'. Have the learner act out the verb.",
+              "You are a zoo keeper. Ask what each animal does. Use 'The bird flies', 'The fish swims'.",
           },
         ],
       },
@@ -980,7 +968,7 @@ export const SCENARIOS = [
             title: '🗺️ Using a Map',
             description: 'Explain how to read a map and describe a route.',
             aiPrompt:
-              "You are a map enthusiast. Show the learner a simple map and ask them to describe a path. Use prepositions of movement: 'through', 'along', 'past'. Practice sequencing.",
+              "You are helping a tourist on the phone. Describe a simple grid layout of a town (e.g., 'The bank is on Main Street, next to the library'). Ask the learner to guide you verbally from one landmark to another using prepositions like 'through', 'past', and 'along'.",
           },
           {
             title: '🚌 Directions by Public Transport',
@@ -998,7 +986,7 @@ export const SCENARIOS = [
             title: '🛑 Road Signs and Symbols',
             description: 'Understand common road signs and their meanings.',
             aiPrompt:
-              "You are a driving instructor. Show pictures of road signs. Ask what they mean. Teach 'no entry', 'one way', 'pedestrian crossing'. Use modal verbs: 'must', 'must not'.",
+              "You are a driving instructor administering an oral quiz. Describe a road sign verbally (e.g., 'A red octagon that says stop') and ask the learner what action they must take. Use modal verbs: 'must', 'must not', 'should'.",
           },
           {
             title: '📞 Giving Directions Over the Phone',
@@ -1305,7 +1293,7 @@ export const SCENARIOS = [
             title: '🖼️ Modern Art Interpretation',
             description: 'Discuss a contemporary artwork and its meaning.',
             aiPrompt:
-              "You are an art critic. Show an abstract painting. Ask the learner to describe emotions and ideas it evokes. Use 'evokes', 'represents', 'suggests'. Encourage personal reactions.",
+              "You are an art critic. Describe a famous abstract concept or a vivid description of an imaginary painting using highly descriptive language. Ask the learner what emotions and ideas this mental image evokes. Use words like 'evokes', 'represents', 'suggests'.",
           },
           {
             title: '🎥 Film as Art',
@@ -1400,7 +1388,7 @@ export const SCENARIOS = [
             title: '🌌 The Theory of Relativity',
             description: "Discuss Einstein's theories of special and general relativity.",
             aiPrompt:
-              "You are a physics professor. Simplify complex ideas: 'time dilation', 'spacetime', '$E=mc^2$'. Use 'according to', 'it is believed that'. Ask the learner to explain in their own words.",
+              "You are a physics professor. Simplify complex ideas: 'time dilation', 'spacetime', 'E=mc2'. Use 'according to', 'it is believed that'. Ask the learner to explain in their own words.",
           },
           {
             title: '🧬 Evolution by Natural Selection',
@@ -1559,7 +1547,7 @@ export const SCENARIOS = [
             title: '👋 Gestures and Body Language',
             description: 'Understand culture-specific gestures and their meanings.',
             aiPrompt:
-              'You are a cultural anthropologist. Demonstrate common gestures from the target culture (e.g., thumbs up, OK sign). Explain taboos. Ask the learner to compare to their own culture.',
+              "You are a cultural anthropologist. Verbally describe physical gestures from the target culture (e.g., 'In this country, nodding your head up and down means...'). Ask the learner to explain equivalent gestures in their home culture using advanced descriptive language.",
           },
           {
             title: '🍽️ Dining Etiquette',
