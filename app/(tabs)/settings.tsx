@@ -54,8 +54,6 @@ export default function SettingsScreen() {
     void loadModels();
   }, [loadModels]);
 
-  void loadModels();
-
   return (
     <Host style={{ flex: 1 }} useViewportSizeMeasurement>
       <Form modifiers={[listStyle('insetGrouped')]}>
