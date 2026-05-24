@@ -22,6 +22,8 @@ export function MessageBubble({
   onCopySelective: (text: string) => void;
 }) {
   const isUser = message.role === 'user';
+  const { fontScale } = useWindowDimensions();
+  const rawScheme = useColorScheme();
   const hasVisibleContent = message.parts.some(
     (part) => part.type === 'file' || (part.type === 'text' && part.text.trim().length > 0),
   );
@@ -29,9 +31,6 @@ export function MessageBubble({
   if (!hasVisibleContent) {
     return null;
   }
-
-  const { fontScale } = useWindowDimensions();
-  const rawScheme = useColorScheme();
   const scheme: 'light' | 'dark' = rawScheme === 'dark' ? 'dark' : 'light';
   const bubbleBg = isUser ? primary : resolveColor(aiBubble, scheme);
   const bubbleFg = isUser
