@@ -29,7 +29,6 @@ function ChatView({ chatId, initialModelId, scenario, onTitleChange }: ChatViewP
       const promptSettings = await getPromptSettings();
       const systemPrompt = getSystemPrompt({
         ...promptSettings,
-        skillLevel: scenario.level,
         scenario,
       });
       const [msgs, t] = await Promise.all([
