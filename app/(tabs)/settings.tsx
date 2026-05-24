@@ -1,7 +1,7 @@
 import { Form, Host } from '@expo/ui/swift-ui';
 import { listStyle } from '@expo/ui/swift-ui/modifiers';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AboutSection } from '@/components/settings/about-section';
 import { ModelSection } from '@/components/settings/model-section';
 import { ProviderConfigSection } from '@/components/settings/provider-config-section';
@@ -18,7 +18,9 @@ export default function SettingsScreen() {
     setAllModels(models);
   }, [db]);
 
-  loadModels();
+  useEffect(() => {
+    void loadModels();
+  }, [loadModels]);
 
   return (
     <Host style={{ flex: 1 }} useViewportSizeMeasurement>
