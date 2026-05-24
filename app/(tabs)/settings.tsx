@@ -35,13 +35,12 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     const loadLanguages = async () => {
-      const [savedNative, savedTarget, savedCorrect, savedUsername] =
-        await Promise.all([
-          getNativeLanguage(),
-          getTargetLanguage(),
-          getCorrectMe(),
-          getUsername(),
-        ]);
+      const [savedNative, savedTarget, savedCorrect, savedUsername] = await Promise.all([
+        getNativeLanguage(),
+        getTargetLanguage(),
+        getCorrectMe(),
+        getUsername(),
+      ]);
       setNativeLanguageState(savedNative ?? undefined);
       setTargetLanguageState(savedTarget ?? undefined);
       setCorrectMeState(savedCorrect);

@@ -21,11 +21,7 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
 
   const refreshAvailableVoices = useCallback(async () => {
     const voices = await Speech.getAvailableVoicesAsync();
-    setTtsVoices(
-      targetLangCode
-        ? voices.filter((v) => v.language === targetLangCode)
-        : [],
-    );
+    setTtsVoices(targetLangCode ? voices.filter((v) => v.language === targetLangCode) : []);
   }, [targetLangCode]);
 
   useEffect(() => {
