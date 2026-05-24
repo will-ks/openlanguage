@@ -58,7 +58,6 @@ export default function SettingsScreen() {
       <Form modifiers={[listStyle('insetGrouped')]}>
         <ProviderConfigSection onModelsUpdated={setAllModels} />
         <ModelSection allModels={allModels} />
-        <TtsSection targetLanguage={targetLanguage} />
         <Section
           title="Languages"
           footer={
@@ -102,7 +101,8 @@ export default function SettingsScreen() {
             ))}
           </Picker>
         </Section>
-        <Section title={'Learning'}>
+        <TtsSection targetLanguage={targetLanguage} />
+        <Section title={'Learning Preferences'}>
           <Toggle
             label={'Correct my mistakes'}
             isOn={correctMe}
