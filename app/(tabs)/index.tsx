@@ -53,7 +53,7 @@ function getMessagePreview(partsJson: string | undefined | null): string {
 export default function ChatListScreen() {
   const db = useSQLiteContext();
   const [chats, setChats] = useState<ChatWithLastMessage[]>([]);
-  const [models, setModels] = useState<ModelOption[]>([]);
+  const [_models, setModels] = useState<ModelOption[]>([]);
   const [hasProviders, setHasProviders] = useState(true);
   const { fontScale } = useWindowDimensions();
 
@@ -191,7 +191,6 @@ export default function ChatListScreen() {
         >
           <ListForEach onDelete={handleDeleteChats}>
             {chats.map((chat) => {
-              const model = models.find((m) => m.id === chat.model);
               return (
                 <Button
                   key={chat.id}
