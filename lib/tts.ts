@@ -97,16 +97,6 @@ export const getVoicePreviewText = (voice: Voice, locale: Locale): string => {
   }
 };
 
-const foo = [
-  'com.apple.voice.compact.en-GB.Daniel',
-  'com.apple.voice.premium.en-GB.Malcolm',
-  'com.apple.eloquence.en-GB.Eddy',
-  'com.apple.voice.super-compact.en-AU.Karen',
-  'com.apple.voice.enhanced.en-GB-u-sd-gbsct.Fiona',
-  'com.apple.speech.synthesis.voice.Albert',
-  'com.apple.ttsbundle.siri_Nicky_en-US_compact',
-];
-
 export const getAvailableVoices = async (): Promise<Voice[]> => {
   const voices = await Speech.getAvailableVoicesAsync();
   if (Platform.OS === 'ios') {
