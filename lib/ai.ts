@@ -71,7 +71,11 @@ function createProviderModel(
   }
 }
 
-export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<ToolLoopAgent> {
+export async function createAgent(
+  db: SQLiteDatabase,
+  modelId: string,
+  instructions: string,
+): Promise<ToolLoopAgent> {
   const modelOption = await getModelById(db, modelId);
   if (!modelOption) {
     throw new Error(`Unknown model: ${modelId}`);
@@ -87,7 +91,7 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
 
   return new ToolLoopAgent({
     model,
-    instructions: 'You are a helpful, concise assistant.',
+    instructions,
   });
 }
 
@@ -169,8 +173,9 @@ function createTimeoutStream<T>(stream: ReadableStream<T>): ReadableStream<T> {
 export async function createTransport(
   db: SQLiteDatabase,
   modelId: string,
+  systemPrompt: string,
 ): Promise<DirectChatTransport> {
-  const agent = await createAgent(db, modelId);
+  const agent = await createAgent(db, modelId, systemPrompt);
   const transport = new DirectChatTransport({ agent });
   return wrapTransport(transport);
 }
