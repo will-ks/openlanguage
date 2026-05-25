@@ -15,7 +15,7 @@ export default function RootLayout() {
     <SQLiteProvider databaseName="chatapp.db" onInit={migrateDb}>
       <InfoModalProvider>
         <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
           <Stack.Screen name="chat/[id]" options={{ headerBackTitle: 'Chats' }} />
           <Stack.Screen
             name="onboarding"

@@ -21,7 +21,6 @@ const openVoicesSettings = async () => {
     const ios18Url = 'settings-navigation://com.apple.Settings.Accessibility/SPEECH_TITLE';
 
     const canOpenNew = await Linking.canOpenURL(ios18Url);
-    console.log({ canOpenNew });
     if (canOpenNew) {
       await Linking.openURL(ios18Url);
       return;
@@ -30,7 +29,6 @@ const openVoicesSettings = async () => {
     // iOS 13–17 — legacy scheme
     const legacyUrl = 'App-Prefs:root=General&path=ACCESSIBILITY&path=SPEECH_TITLE';
     const canOpenLegacy = await Linking.canOpenURL(legacyUrl);
-    console.log({ canOpenLegacy });
     if (canOpenLegacy) {
       await Linking.openURL(legacyUrl);
       return;
