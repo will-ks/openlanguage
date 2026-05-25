@@ -1,5 +1,5 @@
-import { Button, Host, List, Section, Text, VStack } from '@expo/ui/swift-ui';
-import { buttonStyle, font, foregroundStyle, listStyle } from '@expo/ui/swift-ui/modifiers';
+import { Host, List, Section, Text, VStack } from '@expo/ui/swift-ui';
+import { font, foregroundStyle, listStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -36,26 +36,31 @@ export default function WizardStep3Screen() {
     <>
       <Stack.Screen options={{ title: category.category }} />
       <Host style={{ flex: 1 }}>
-        <List modifiers={[listStyle('insetGrouped')]}>
+        <List
+          modifiers={[listStyle('insetGrouped')]}
+          onSelectionChange={(selection) => {
+            if (selection.length > 0) {
+              const itemIndex = Number(selection[0]);
+              const item = category.items[itemIndex];
+              if (item) {
+                void handleSelectItem(item.title, item.description, item.aiPrompt);
+              }
+            }
+          }}
+        >
           <Section>
-            {category.items.map((item) => (
-              <Button
-                key={item.title}
-                onPress={() => void handleSelectItem(item.title, item.description, item.aiPrompt)}
-                modifiers={[buttonStyle('plain')]}
-              >
-                <VStack spacing={2} alignment="leading">
-                  <Text modifiers={[font({ size: 17, weight: 'medium' })]}>{item.title}</Text>
-                  <Text
-                    modifiers={[
-                      font({ size: 13 }),
-                      foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
-                    ]}
-                  >
-                    {item.description}
-                  </Text>
-                </VStack>
-              </Button>
+            {category.items.map((item, index) => (
+              <VStack key={item.title} spacing={2} alignment="leading" modifiers={[tag(index)]}>
+                <Text modifiers={[font({ size: 17, weight: 'medium' })]}>{item.title}</Text>
+                <Text
+                  modifiers={[
+                    font({ size: 13 }),
+                    foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                  ]}
+                >
+                  {item.description}
+                </Text>
+              </VStack>
             ))}
           </Section>
         </List>
