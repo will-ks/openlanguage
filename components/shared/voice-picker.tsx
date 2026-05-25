@@ -6,23 +6,24 @@ import type { Locale } from '@/constants/locales';
 import { getAvailableVoices, getVoicePreviewText, type Voice, VoiceQuality } from '@/lib/tts';
 
 interface VoicePickerProps {
-  targetLanguage: Locale;
+  locale: Locale;
   selection: string;
   onSelectionChange: (voiceId: string) => void;
   label?: string;
 }
 
 export function VoicePicker({
-  targetLanguage,
+  locale,
   selection,
   onSelectionChange,
   label = 'Voice',
 }: VoicePickerProps) {
   const [allVoices, setAllVoices] = useState<Voice[]>([]);
-  const targetLangCode = targetLanguage.code;
+  const [loadingVoices, setLoadingVoices] = useState(true);
+  const languageCode = locale.code;
 
   const voicesByQuality = useMemo(() => {
-    const filtered = allVoices.filter((v) => v.language === targetLangCode);
+    const filtered = allVoices.filter((v) => v.language === languageCode);
     return filtered.reduce<Record<VoiceQuality, Voice[]>>(
       (acc, curr) => {
         acc[curr.quality].push(curr);
@@ -35,11 +36,13 @@ export function VoicePicker({
         [VoiceQuality.Low]: [],
       },
     );
-  }, [allVoices, targetLangCode]);
+  }, [allVoices, languageCode]);
 
   const loadVoices = useCallback(async () => {
+    setLoadingVoices(true);
     const voices = await getAvailableVoices();
     setAllVoices(voices);
+    setLoadingVoices(false);
   }, []);
 
   useEffect(() => {
@@ -47,26 +50,30 @@ export function VoicePicker({
   }, [loadVoices]);
 
   const handleSelectionChange = useCallback(
-    async (voiceId: string) => {
+    (voiceId: string) => {
       onSelectionChange(voiceId);
       const voice = allVoices.find((v) => v.identifier === voiceId);
       if (voice) {
-        await Speech.speak(getVoicePreviewText(voice, targetLanguage), {
-          language: targetLanguage.code.split('-')[0],
+        Speech.speak(getVoicePreviewText(voice, locale), {
+          language: locale.code.split('-')[0],
           voice: voice.identifier,
         });
       }
     },
-    [onSelectionChange, allVoices, targetLanguage],
+    [onSelectionChange, allVoices, locale],
   );
 
   const hasVoices = Object.values(voicesByQuality).some((v) => v.length > 0);
+
+  if (loadingVoices) {
+    return null;
+  }
 
   if (!hasVoices) {
     return (
       <Text
         modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}
-      >{`No voices available for ${targetLanguage.name}`}</Text>
+      >{`No voices available for ${locale.name}`}</Text>
     );
   }
 

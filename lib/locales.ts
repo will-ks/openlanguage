@@ -5,5 +5,5 @@ export const getCurrentLanguage = () => {
 
 export const getCurrentLocale = () => {
   // Currently only supporting en-US
-  return 'en-US';
+  return { code: 'en-US', name: 'English (United States)' };
 };

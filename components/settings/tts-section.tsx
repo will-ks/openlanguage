@@ -7,14 +7,14 @@ import { VoicePicker } from '@/components/shared/voice-picker';
 import { getTtsEnabled, getTtsVoice, setTtsEnabled, setTtsVoice } from '@/lib/secure-storage';
 
 interface TtsSectionProps {
-  targetLanguage: Locale;
+  locale: Locale;
 }
 
-export function TtsSection({ targetLanguage }: TtsSectionProps) {
+export function TtsSection({ locale }: TtsSectionProps) {
   const [ttsEnabled, setTtsEnabledState] = useState(false);
   const [ttsVoiceId, setTtsVoiceIdState] = useState('');
-  const targetLangCode = targetLanguage.code;
-  const prevTargetLangCode = useRef<string | undefined>(undefined);
+  const localeLangCode = locale.code;
+  const prevLocaleLangCode = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     const load = async () => {
@@ -26,25 +26,25 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
   }, []);
 
   useEffect(() => {
-    if (prevTargetLangCode.current === undefined) {
-      prevTargetLangCode.current = targetLangCode;
+    if (prevLocaleLangCode.current === undefined) {
+      prevLocaleLangCode.current = localeLangCode;
       return;
     }
-    if (prevTargetLangCode.current === targetLangCode) {
+    if (prevLocaleLangCode.current === localeLangCode) {
       return;
     }
-    prevTargetLangCode.current = targetLangCode;
+    prevLocaleLangCode.current = localeLangCode;
 
     const autoSwitchVoice = async () => {
       const voices = await Speech.getAvailableVoicesAsync();
-      const matching = voices.filter((v) => v.language === targetLangCode);
+      const matching = voices.filter((v) => v.language === localeLangCode);
       if (matching.length > 0 && matching[0]) {
         setTtsVoiceIdState(matching[0].identifier);
         await setTtsVoice(matching[0].identifier);
       }
     };
     void autoSwitchVoice();
-  }, [targetLangCode]);
+  }, [localeLangCode]);
 
   return (
     <Section
@@ -66,7 +66,7 @@ export function TtsSection({ targetLanguage }: TtsSectionProps) {
       />
       {ttsEnabled && (
         <VoicePicker
-          targetLanguage={targetLanguage}
+          locale={locale}
           selection={ttsVoiceId}
           onSelectionChange={async (voiceId) => {
             setTtsVoiceIdState(voiceId);
