@@ -11,9 +11,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymous.open-ios-ai",
+
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition to transcribe your voice.",
-        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone for speech-to-text input."
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone for speech-to-text input.",
+        "LSApplicationQueriesSchemes": ["settings-navigation"]
       }
     },
     "android": {
