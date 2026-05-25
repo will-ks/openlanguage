@@ -74,7 +74,7 @@ function createProviderModel(
 export async function createAgent(
   db: SQLiteDatabase,
   modelId: string,
-  systemPrompt: string,
+  instructions: string,
 ): Promise<ToolLoopAgent> {
   const modelOption = await getModelById(db, modelId);
   if (!modelOption) {
@@ -91,7 +91,7 @@ export async function createAgent(
 
   return new ToolLoopAgent({
     model,
-    instructions: systemPrompt,
+    instructions,
   });
 }
 
