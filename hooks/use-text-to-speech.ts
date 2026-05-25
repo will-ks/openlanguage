@@ -19,7 +19,10 @@ export function useTextToSpeech() {
   };
 
   const stopSpeaking = async () => {
-    await Speech.stop();
+    const speaking = await Speech.isSpeakingAsync();
+    if (speaking) {
+      await Speech.stop();
+    }
   };
 
   return { speak: speakText, stopSpeaking };
