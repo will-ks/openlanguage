@@ -84,7 +84,7 @@ export default function SettingsScreen() {
             label="Target Language"
           />
         </Section>
-        {targetLanguage && <TtsSection targetLanguage={targetLanguage} />}
+        {targetLanguage && <TtsSection locale={targetLanguage} />}
         <Section title={'Learning Preferences'}>
           <Toggle
             label={'Correct my mistakes'}
