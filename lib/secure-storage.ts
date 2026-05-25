@@ -68,15 +68,15 @@ export async function setDefaultModelId(id: string): Promise<void> {
   await SecureStore.setItemAsync(DEFAULT_MODEL_KEY, id);
 }
 
-export async function saveBaseURL(provider: ProviderId, url: string): Promise<void> {
+export async function saveBaseUrl(provider: ProviderId, url: string): Promise<void> {
   await SecureStore.setItemAsync(BASE_URL_NAMES[provider], url);
 }
 
-export async function getBaseURL(provider: ProviderId): Promise<string | null> {
+export async function getBaseUrl(provider: ProviderId): Promise<string | null> {
   return await SecureStore.getItemAsync(BASE_URL_NAMES[provider]);
 }
 
-export async function deleteBaseURL(provider: ProviderId): Promise<void> {
+export async function deleteBaseUrl(provider: ProviderId): Promise<void> {
   await SecureStore.deleteItemAsync(BASE_URL_NAMES[provider]);
 }
 

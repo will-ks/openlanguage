@@ -68,7 +68,7 @@ export default function ChatListScreen() {
     setModels(allModels);
     setHasProviders(anyKey);
 
-    if (!onboardingDone && !anyKey) {
+    if (!(onboardingDone || anyKey)) {
       router.replace('/onboarding' as RelativePathString);
       return;
     }
