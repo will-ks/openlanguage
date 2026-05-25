@@ -1,5 +1,6 @@
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
+import type { Locale } from '@/constants/locales';
 
 export enum VoiceQuality {
   Low = 'Low',
@@ -14,6 +15,86 @@ export type Voice = {
   shortName: string;
   quality: VoiceQuality;
   language: string;
+};
+
+export const getVoicePreviewText = (voice: Voice, locale: Locale): string => {
+  switch (locale.code) {
+    case 'en-AU':
+    case 'en-IN':
+    case 'en-IE':
+    case 'en-ZA':
+    case 'en-GB':
+    case 'en-US':
+      return `Hi, I'm ${voice.shortName}`;
+    case 'ca-ES':
+      return `Hola, em dic ${voice.shortName}`;
+    case 'zh-CN':
+    case 'zh-TW':
+      return `你好，我是${voice.shortName}`;
+    case 'hr-HR':
+      return `Bok, ja sam ${voice.shortName}`;
+    case 'cs-CZ':
+      return `Ahoj, jsem ${voice.shortName}`;
+    case 'da-DK':
+      return `Hej, jeg hedder ${voice.shortName}`;
+    case 'nl-BE':
+    case 'nl-NL':
+      return `Hallo, ik ben ${voice.shortName}`;
+    case 'fi-FI':
+      return `Hei, olen ${voice.shortName}`;
+    case 'fr-CA':
+    case 'fr-FR':
+      return `Bonjour, je m'appelle ${voice.shortName}`;
+    case 'de-DE':
+      return `Hallo, ich bin ${voice.shortName}`;
+    case 'el-GR':
+      return `Γεια, είμαι ${voice.shortName}`;
+    case 'he-IL':
+      return `שלום, אני ${voice.shortName}`;
+    case 'hi-IN':
+      return `नमस्ते, मैं ${voice.shortName} हूँ`;
+    case 'hu-HU':
+      return `Szia, ${voice.shortName} vagyok`;
+    case 'id-ID':
+      return `Halo, saya ${voice.shortName}`;
+    case 'it-IT':
+      return `Ciao, sono ${voice.shortName}`;
+    case 'ja-JP':
+      return `こんにちは、${voice.shortName}です`;
+    case 'ko-KR':
+      return `안녕하세요, ${voice.shortName}입니다`;
+    case 'ms-MY':
+      return `Hai, saya ${voice.shortName}`;
+    case 'nb-NO':
+      return `Hei, jeg heter ${voice.shortName}`;
+    case 'pl-PL':
+      return `Cześć, jestem ${voice.shortName}`;
+    case 'pt-BR':
+      return `Olá, eu sou ${voice.shortName}`;
+    case 'pt-PT':
+      return `Olá, chamo-me ${voice.shortName}`;
+    case 'ro-RO':
+      return `Salut, eu sunt ${voice.shortName}`;
+    case 'ru-RU':
+      return `Привет, я ${voice.shortName}`;
+    case 'sk-SK':
+      return `Ahoj, som ${voice.shortName}`;
+    case 'es-MX':
+    case 'es-ES':
+      return `Hola, soy ${voice.shortName}`;
+    case 'sv-SE':
+      return `Hej, jag heter ${voice.shortName}`;
+    case 'th-TH':
+      return `สวัสดี ฉันชื่อ${voice.shortName}`;
+    case 'tr-TR':
+      return `Merhaba, ben ${voice.shortName}`;
+    case 'uk-UA':
+      return `Привіт, я ${voice.shortName}`;
+    case 'vi-VN':
+      return `Xin chào, tôi là ${voice.shortName}`;
+    default:
+      return voice.shortName;
+  }
 };
 
 const foo = [

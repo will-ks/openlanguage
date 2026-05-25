@@ -1,22 +1,23 @@
-import { Form, Host, Picker, Section, Text, TextField, Toggle } from '@expo/ui/swift-ui';
-import { foregroundStyle, listStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import { Form, Host, Section, Text, TextField, Toggle } from '@expo/ui/swift-ui';
+import { foregroundStyle, listStyle } from '@expo/ui/swift-ui/modifiers';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { AboutSection } from '@/components/settings/about-section';
 import { ModelSection } from '@/components/settings/model-section';
 import { ProviderConfigSection } from '@/components/settings/provider-config-section';
 import { TtsSection } from '@/components/settings/tts-section';
-import { LOCALES, type Locale } from '@/constants/locales';
+import { LanguagePicker } from '@/components/shared/language-picker';
+import type { Locale } from '@/constants/locales';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
 import {
+  getCorrectMe,
   getNativeLanguage,
   getTargetLanguage,
+  getUsername,
+  setCorrectMe,
   setNativeLanguage,
   setTargetLanguage,
-  getCorrectMe,
-  setCorrectMe,
-  getUsername,
   setUsername,
 } from '@/lib/secure-storage';
 
@@ -66,40 +67,22 @@ export default function SettingsScreen() {
             </Text>
           }
         >
-          <Picker
+          <LanguagePicker
             selection={nativeLanguage?.code ?? ''}
-            onSelectionChange={async (v) => {
-              const locale = LOCALES.find((l) => l.code === v);
-              if (locale) {
-                setNativeLanguageState(locale);
-                await setNativeLanguage(locale);
-              }
+            onSelectionChange={async (locale) => {
+              setNativeLanguageState(locale);
+              await setNativeLanguage(locale);
             }}
             label="Native Language"
-          >
-            {LOCALES.map((l) => (
-              <Text key={l.code} modifiers={[tag(l.code)]}>
-                {l.name}
-              </Text>
-            ))}
-          </Picker>
-          <Picker
+          />
+          <LanguagePicker
             selection={targetLanguage?.code ?? ''}
-            onSelectionChange={async (v) => {
-              const locale = LOCALES.find((l) => l.code === v);
-              if (locale) {
-                setTargetLanguageState(locale);
-                await setTargetLanguage(locale);
-              }
+            onSelectionChange={async (locale) => {
+              setTargetLanguageState(locale);
+              await setTargetLanguage(locale);
             }}
             label="Target Language"
-          >
-            {LOCALES.map((l) => (
-              <Text key={l.code} modifiers={[tag(l.code)]}>
-                {l.name}
-              </Text>
-            ))}
-          </Picker>
+          />
         </Section>
         {targetLanguage && <TtsSection targetLanguage={targetLanguage} />}
         <Section title={'Learning Preferences'}>

@@ -12,10 +12,10 @@ import {
 import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback } from 'react';
-import { primary } from '@/constants/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
+import { primary } from '@/constants/colors';
 import { fetchAndCacheModels } from '@/lib/models';
 import { saveApiKey, setSelectedProvider } from '@/lib/secure-storage';
 import { validateProviderId } from '@/lib/validators';

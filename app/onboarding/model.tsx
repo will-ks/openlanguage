@@ -12,8 +12,8 @@ import {
 import { buttonStyle, font, foregroundStyle, frame, tag } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { primary } from '@/constants/colors';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
+import { primary } from '@/constants/colors';
 
 export default function ModelStep() {
   const insets = useSafeAreaInsets();
@@ -75,7 +75,7 @@ export default function ModelStep() {
           )}
           <Button
             label="Continue"
-            onPress={() => router.push('/onboarding/done')}
+            onPress={() => router.push('/onboarding/languages')}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

@@ -1,23 +1,40 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, font, foregroundStyle, frame } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback } from 'react';
-import { success } from '@/constants/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
-import { setDefaultModelId, setOnboardingCompleted } from '@/lib/secure-storage';
+import { success } from '@/constants/colors';
+import {
+  setDefaultModelId,
+  setNativeLanguage,
+  setOnboardingCompleted,
+  setTargetLanguage,
+  setTtsEnabled,
+  setTtsVoice,
+  setUsername,
+} from '@/lib/secure-storage';
 
 export default function DoneStep() {
   const insets = useSafeAreaInsets();
-  const { defaultModelId } = useOnboarding();
+  const { defaultModelId, nativeLanguage, targetLanguage, ttsVoice, username } = useOnboarding();
 
   const handleComplete = useCallback(async () => {
     if (defaultModelId) {
       await setDefaultModelId(defaultModelId);
     }
+    await setNativeLanguage(nativeLanguage);
+    await setTargetLanguage(targetLanguage);
+    if (ttsVoice) {
+      await setTtsVoice(ttsVoice);
+    }
+    await setTtsEnabled(!!ttsVoice);
+    if (username.trim()) {
+      await setUsername(username.trim());
+    }
     await setOnboardingCompleted();
     router.replace('/');
-  }, [defaultModelId]);
+  }, [defaultModelId, nativeLanguage, targetLanguage, ttsVoice, username]);
 
   return (
     <Host

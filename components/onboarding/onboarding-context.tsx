@@ -1,4 +1,5 @@
-import { type ReactNode, createContext, useContext, useState } from 'react';
+import { createContext, type ReactNode, useContext, useState } from 'react';
+import type { Locale } from '@/constants/locales';
 import type { ModelOption } from '@/lib/models';
 
 interface OnboardingContextValue {
@@ -14,6 +15,14 @@ interface OnboardingContextValue {
   setIsLoading: (v: boolean) => void;
   error: string | null;
   setError: (v: string | null) => void;
+  nativeLanguage: Locale;
+  setNativeLanguage: (v: Locale) => void;
+  targetLanguage: Locale;
+  setTargetLanguage: (v: Locale) => void;
+  ttsVoice: string;
+  setTtsVoice: (v: string) => void;
+  username: string;
+  setUsername: (v: string) => void;
 }
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
@@ -25,6 +34,16 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [defaultModelId, setDefaultModelId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nativeLanguage, setNativeLanguage] = useState<Locale>({
+    code: 'en-US',
+    name: 'English (United States)',
+  });
+  const [targetLanguage, setTargetLanguage] = useState<Locale>({
+    code: 'es-ES',
+    name: 'Spanish (Spain)',
+  });
+  const [ttsVoice, setTtsVoice] = useState('');
+  const [username, setUsername] = useState('');
 
   return (
     <OnboardingContext.Provider
@@ -41,6 +60,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         setIsLoading,
         error,
         setError,
+        nativeLanguage,
+        setNativeLanguage,
+        targetLanguage,
+        setTargetLanguage,
+        ttsVoice,
+        setTtsVoice,
+        username,
+        setUsername,
       }}
     >
       {children}
