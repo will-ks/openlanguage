@@ -8,6 +8,7 @@ import { ProviderConfigSection } from '@/components/settings/provider-config-sec
 import { TtsSection } from '@/components/settings/tts-section';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
+import {getCurrentLocale} from "@/lib/locales";
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
@@ -27,7 +28,7 @@ export default function SettingsScreen() {
       <Form modifiers={[listStyle('insetGrouped')]}>
         <ProviderConfigSection onModelsUpdated={setAllModels} />
         <ModelSection allModels={allModels} />
-        <TtsSection />
+        <TtsSection locale={getCurrentLocale()}/>
         <AboutSection />
       </Form>
     </Host>
