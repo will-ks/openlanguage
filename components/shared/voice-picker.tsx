@@ -118,6 +118,7 @@ export function VoicePicker({
         onSelectionChange={(v) => void handleSelectionChange(v)}
         label={label}
       >
+        {!selection && <Text modifiers={[tag('')]}>Select a voice</Text>}
         {Object.entries(voicesByQuality).map(([quality, voices]) => {
           if (voices.length === 0) {
             return null;

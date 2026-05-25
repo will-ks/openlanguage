@@ -1,5 +1,12 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { buttonStyle, font, foregroundStyle, frame } from '@expo/ui/swift-ui/modifiers';
+import {
+  buttonStyle,
+  font,
+  foregroundStyle,
+  frame,
+  padding,
+  textFieldStyle,
+} from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
@@ -40,12 +47,14 @@ export default function VoiceStep() {
               Select a voice for reading responses aloud
             </Text>
           </VStack>
-          <VoicePicker
-            label={'Voice'}
-            locale={targetLanguage}
-            selection={ttsVoice}
-            onSelectionChange={setTtsVoice}
-          />
+          <VStack spacing={16} modifiers={[padding({ horizontal: 16, vertical: 12 })]}>
+            <VoicePicker
+              label={'Voice'}
+              locale={targetLanguage}
+              selection={ttsVoice}
+              onSelectionChange={setTtsVoice}
+            />
+          </VStack>
           <Button
             label="Continue"
             onPress={() => router.push('/onboarding/name')}
