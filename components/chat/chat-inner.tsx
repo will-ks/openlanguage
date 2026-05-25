@@ -29,7 +29,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
@@ -208,6 +208,18 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     sendMessage,
     clearFiles,
   ]);
+
+  const translatedMessage = useMemo(() => {
+    const translationMessage = translationMessages[2];
+    if (!translationMessage) {
+      return '';
+    }
+    const translationTextPart = translationMessage.parts.find((part) => part.type === 'text');
+    if (!translationTextPart) {
+      return '';
+    }
+    return translationTextPart.text;
+  }, [translationMessages]);
 
   useEffect(() => {
     const loadLanguages = async () => {
@@ -445,22 +457,10 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                   return null;
                 })()}
                 <Spacer />
-                {translationMessages[2] ? (
-                  translationMessages[2].parts.map((part, i) => {
-                    if (part.type === 'text') {
-                      return (
-                        <Text
-                          // biome-ignore lint/suspicious/noArrayIndexKey: parts are ordered, index is stable within a message
-                          key={`translated-text-${i}`}
-                          markdownEnabled
-                          modifiers={[font({ size: Math.round(16 * fontScale) })]}
-                        >
-                          {part.text.replace(/^\n+/, '').replace(/\n+$/, '')}
-                        </Text>
-                      );
-                    }
-                    return null;
-                  })
+                {translatedMessage ? (
+                  <Text markdownEnabled modifiers={[font({ size: Math.round(16 * fontScale) })]}>
+                    {translatedMessage}
+                  </Text>
                 ) : (
                   <HStack spacing={8} alignment="center">
                     <ProgressView />
