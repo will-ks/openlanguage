@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "ios-lang",
-    "slug": "ios-lang",
+    "name": "open-ios-ai",
+    "slug": "open-ios-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,10 +10,11 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.ios-lang",
+      "bundleIdentifier": "com.anonymous.open-ios-ai",
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition to transcribe your voice.",
-        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone for speech-to-text input."
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone for speech-to-text input.",
+        "LSApplicationQueriesSchemes": ["settings-navigation"]
       }
     },
     "android": {
