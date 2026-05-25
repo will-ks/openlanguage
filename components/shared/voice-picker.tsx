@@ -19,6 +19,7 @@ export function VoicePicker({
   label = 'Voice',
 }: VoicePickerProps) {
   const [allVoices, setAllVoices] = useState<Voice[]>([]);
+  const [loadingVoices, setLoadingVoices] = useState(true)
   const languageCode = locale.code;
 
   const voicesByQuality = useMemo(() => {
@@ -38,8 +39,10 @@ export function VoicePicker({
   }, [allVoices, languageCode]);
 
   const loadVoices = useCallback(async () => {
+      setLoadingVoices(true)
     const voices = await getAvailableVoices();
     setAllVoices(voices);
+    setLoadingVoices(false)
   }, []);
 
   useEffect(() => {
@@ -61,6 +64,10 @@ export function VoicePicker({
   );
 
   const hasVoices = Object.values(voicesByQuality).some((v) => v.length > 0);
+
+  if (loadingVoices) {
+      return null
+  }
 
   if (!hasVoices) {
     return (
