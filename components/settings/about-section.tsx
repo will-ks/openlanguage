@@ -4,7 +4,7 @@ import { foregroundStyle } from '@expo/ui/swift-ui/modifiers';
 export function AboutSection() {
   return (
     <Section title="About">
-      <Text>Open iOS AI</Text>
+      <Text>OpenFluent</Text>
       <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
         Version 1.0.0
       </Text>

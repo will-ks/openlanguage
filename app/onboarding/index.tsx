@@ -28,7 +28,7 @@ export default function WelcomeStep() {
           <Image systemName="sparkles" size={64} color={primary} />
           <VStack spacing={8} alignment="center">
             <Text modifiers={[font({ weight: 'bold', size: 28 })]}>Welcome to</Text>
-            <Text modifiers={[font({ weight: 'bold', size: 28 })]}>Open Ios AI</Text>
+            <Text modifiers={[font({ weight: 'bold', size: 28 })]}>OpenFluent</Text>
           </VStack>
           <Text
             modifiers={[
@@ -36,7 +36,7 @@ export default function WelcomeStep() {
               font({ size: 17 }),
             ]}
           >
-            Chat with the best AI models from multiple providers, all from your iPhone.
+            Your open source AI language tutor
           </Text>
           <Button
             label="Get Started"

@@ -1,6 +1,6 @@
-# Open Ios AI
+# OpenFluent
 
-This is an app for interacting with AI models on iOS, built with Expo SDK 55 and @expo/ui. 
+This is an app for language learning with AI models on iOS, built with Expo SDK 55 and @expo/ui. 
 It features a chat interface, settings screen for API keys, and file upload capabilities. 
 The app uses a self-contained AI SDK pattern with DirectChatTransport for API communication.
 
