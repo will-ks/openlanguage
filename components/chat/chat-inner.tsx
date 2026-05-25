@@ -7,7 +7,6 @@ import {
   Menu,
   ProgressView,
   ScrollView,
-  Spacer,
   Text,
   TextField,
   VStack,
@@ -30,9 +29,10 @@ import {
 
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
+import { Alert, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
+import { useInfoModal } from '@/components/context/info-modal';
 import { background as bgColor, resolveColor, secondaryBackground } from '@/constants/colors';
 import { useChatPersistence } from '@/hooks/use-chat-persistence';
 import { useFileAttachments } from '@/hooks/use-file-attachments';
@@ -55,7 +55,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     useFileAttachments();
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
-  const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
+  const { show: showModal } = useInfoModal();
   const ignoreSpeechResultsRef = useRef(false);
 
   const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
@@ -107,13 +107,26 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     }
   }, [status, stop]);
 
-  const handleCopySelective = useCallback((text: string) => {
-    setCopySelectiveText(text);
-  }, []);
-
-  const handleDismissCopyModal = useCallback(() => {
-    setCopySelectiveText(null);
-  }, []);
+  const handleCopySelective = useCallback(
+    (text: string) => {
+      showModal(
+        'Copy Text',
+        <ScrollView axes="vertical">
+          <TextField
+            key={text}
+            defaultValue={text}
+            multiline
+            autoFocus
+            modifiers={[
+              textFieldStyle('roundedBorder'),
+              font({ size: Math.round(15 * fontScale) }),
+            ]}
+          />
+        </ScrollView>,
+      );
+    },
+    [showModal, fontScale],
+  );
 
   const handleStartSpeech = useCallback(() => {
     ignoreSpeechResultsRef.current = false;
@@ -337,38 +350,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
           )}
         </HStack>
       </VStack>
-      <Modal
-        visible={copySelectiveText !== null}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={handleDismissCopyModal}
-      >
-        <Host style={{ flex: 1 }} useViewportSizeMeasurement>
-          <VStack spacing={12} alignment="leading" modifiers={[padding({ all: 16 })]}>
-            <HStack spacing={8} alignment="center">
-              <Spacer />
-              <Button
-                label="Close"
-                systemImage="xmark.circle.fill"
-                onPress={handleDismissCopyModal}
-                modifiers={[buttonStyle('borderless'), labelStyle('iconOnly')]}
-              />
-            </HStack>
-            <ScrollView axes="vertical">
-              <TextField
-                key={copySelectiveText}
-                defaultValue={copySelectiveText ?? ''}
-                multiline
-                autoFocus
-                modifiers={[
-                  textFieldStyle('roundedBorder'),
-                  font({ size: Math.round(15 * fontScale) }),
-                ]}
-              />
-            </ScrollView>
-          </VStack>
-        </Host>
-      </Modal>
     </Host>
   );
 }
