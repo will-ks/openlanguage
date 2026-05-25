@@ -34,14 +34,19 @@ const openVoicesSettings = async () => {
       return;
     }
 
-    // Final fallback: open your app's own settings
-    await Linking.openSettings();
+    throw new Error('No known supported schemes');
   } catch (error) {
     console.error(error);
-    Alert.alert(
-      'Error',
-      'Could not open Accessibility settings. Please open Settings app yourself.',
-    );
+    // Final fallback: open your app's own settings
+    try {
+      await Linking.openSettings();
+    } catch (error) {
+      console.error("Couldn't launch fallback", error);
+      Alert.alert(
+        'Error',
+        'Could not open Accessibility settings. Please open Settings app yourself.',
+      );
+    }
   }
 };
 
