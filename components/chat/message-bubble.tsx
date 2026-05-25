@@ -13,6 +13,7 @@ import {
 import * as Clipboard from 'expo-clipboard';
 import { useColorScheme, useWindowDimensions } from 'react-native';
 import { aiBubble, aiBubbleText, primary, resolveColor, userBubbleText } from '@/constants/colors';
+import { speak } from '@/lib/speech';
 
 export function MessageBubble({
   message,
@@ -101,6 +102,13 @@ export function MessageBubble({
             modifiers={[buttonStyle('plain')]}
           >
             <Text>Copy Selective</Text>
+          </Button>
+          <Button
+            systemImage="text.cursor"
+            onPress={() => speak(getTextContent())}
+            modifiers={[buttonStyle('plain')]}
+          >
+            <Text>Read Aloud</Text>
           </Button>
         </ContextMenu.Items>
       </ContextMenu>
