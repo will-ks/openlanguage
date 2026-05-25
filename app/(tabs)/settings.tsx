@@ -101,7 +101,7 @@ export default function SettingsScreen() {
             ))}
           </Picker>
         </Section>
-        <TtsSection targetLanguage={targetLanguage} />
+        {targetLanguage && <TtsSection targetLanguage={targetLanguage} />}
         <Section title={'Learning Preferences'}>
           <Toggle
             label={'Correct my mistakes'}
