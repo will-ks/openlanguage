@@ -22,11 +22,11 @@ import {
   ALL_PROVIDER_IDS,
   deleteApiKey,
   getApiKey,
-  getBaseURL,
+  getBaseUrl,
   hasApiKey,
   type ProviderId,
   saveApiKey,
-  saveBaseURL,
+  saveBaseUrl,
 } from '@/lib/secure-storage';
 import { validateProviderId } from '@/lib/validators';
 
@@ -72,7 +72,7 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
     } else {
       setMaskedKey('');
     }
-    const url = (await getBaseURL(selectedProvider)) ?? '';
+    const url = (await getBaseUrl(selectedProvider)) ?? '';
     setSavedBaseUrl(url);
     setBaseUrlInput('');
     await loadConfiguredProviders();
@@ -164,7 +164,7 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
   const handleBaseUrlBlur = useCallback(async () => {
     const urlToSave = baseUrlInput.trim();
     if (urlToSave !== savedBaseUrl) {
-      await saveBaseURL(selectedProvider, urlToSave);
+      await saveBaseUrl(selectedProvider, urlToSave);
       setSavedBaseUrl(urlToSave);
     }
   }, [baseUrlInput, savedBaseUrl, selectedProvider]);

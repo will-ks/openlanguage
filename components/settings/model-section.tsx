@@ -21,7 +21,9 @@ export function ModelSection({ allModels }: ModelSectionProps) {
 
   // Re-validate default when model list changes (e.g. after API key save/delete)
   useEffect(() => {
-    if (allModels.length === 0) return;
+    if (allModels.length === 0) {
+      return;
+    }
 
     const validateDefault = async () => {
       const saved = await getDefaultModelId();

@@ -6,7 +6,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getModelById } from './models';
 import type { ProviderId } from './secure-storage';
-import { getApiKey, getBaseURL } from './secure-storage';
+import { getApiKey, getBaseUrl } from './secure-storage';
 
 type LanguageModelV1 = ReturnType<ReturnType<typeof createOpenAI>>;
 
@@ -26,7 +26,12 @@ function createProviderModel(
       const provider = createOpenRouter({
         apiKey,
         fetch: expoFetchCast,
-        ...(baseUrl ? { baseURL: baseUrl } : {}),
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
       });
       return provider(modelId);
     }
@@ -34,7 +39,12 @@ function createProviderModel(
       const provider = createOpenAI({
         apiKey,
         fetch: expoFetchCast,
-        ...(baseUrl ? { baseURL: baseUrl } : {}),
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
       });
       return provider(modelId);
     }
@@ -72,7 +82,7 @@ export async function createAgent(db: SQLiteDatabase, modelId: string): Promise<
     throw new Error(`API key not found for ${modelOption.providerId}. Please add it in Settings.`);
   }
 
-  const baseUrl = (await getBaseURL(modelOption.providerId)) || undefined;
+  const baseUrl = (await getBaseUrl(modelOption.providerId)) || undefined;
   const model = createProviderModel(modelOption.providerId, apiKey, modelId, baseUrl);
 
   return new ToolLoopAgent({

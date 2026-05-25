@@ -46,7 +46,9 @@ export default function ApiKeyStep() {
 
   const handleSave = useCallback(async () => {
     const trimmed = apiKey.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
