@@ -17,10 +17,10 @@ import { speak } from '@/lib/speech';
 
 export function MessageBubble({
   message,
-  onCopySelective,
+  onTranslate,
 }: {
   message: UIMessage;
-  onCopySelective: (text: string) => void;
+  onTranslate: (text: string) => void;
 }) {
   const isUser = message.role === 'user';
   const { fontScale } = useWindowDimensions();
@@ -98,17 +98,17 @@ export function MessageBubble({
           </Button>
           <Button
             systemImage="text.cursor"
-            onPress={() => onCopySelective(getTextContent())}
-            modifiers={[buttonStyle('plain')]}
-          >
-            <Text>Copy Selective</Text>
-          </Button>
-          <Button
-            systemImage="text.cursor"
             onPress={() => speak(getTextContent())}
             modifiers={[buttonStyle('plain')]}
           >
             <Text>Read Aloud</Text>
+          </Button>
+          <Button
+            systemImage="text.cursor"
+            onPress={() => onTranslate(getTextContent())}
+            modifiers={[buttonStyle('plain')]}
+          >
+            <Text>Translate</Text>
           </Button>
         </ContextMenu.Items>
       </ContextMenu>

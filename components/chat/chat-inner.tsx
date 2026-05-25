@@ -40,6 +40,20 @@ import { useSpeechToText } from '@/hooks/use-speech-to-text';
 import { useTextToSpeech } from '@/hooks/use-text-to-speech';
 import { HIDDEN_SYSTEM_USER_MESSAGE_PREFIX } from '@/constants/messages';
 import { BEGIN_CONVERSATION_MESSAGE } from '@/constants/prompts';
+import { getNativeLanguage, getTargetLanguage } from '@/lib/secure-storage';
+import type { Locale } from '@/constants/locales';
+import type { UIMessage, UITool } from 'ai';
+
+const TRANSLATION_SYSTEM_MESSAGE: UIMessage<unknown, never, Record<string, UITool>> = {
+  id: 'translation-system',
+  role: 'system',
+  parts: [
+    {
+      type: 'text',
+      text: `You are a translation bot. The user will provide you with a text to translate. Respond with only the translated text.`,
+    },
+  ],
+};
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
@@ -57,9 +71,10 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     useFileAttachments();
   const [textFieldKey, setTextFieldKey] = useState(0);
   const { fontScale } = useWindowDimensions();
-  const [copySelectiveText, setCopySelectiveText] = useState<string | null>(null);
   const ignoreSpeechResultsRef = useRef(false);
   const conversationStartingMessageSentRef = useRef(false);
+  const [nativeLanguage, setNativeLanguageState] = useState<Locale | undefined>();
+  const [targetLanguage, setTargetLanguageState] = useState<Locale | undefined>();
 
   const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
 
@@ -101,22 +116,48 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     },
   });
 
+  const {
+    messages: translationMessages,
+    sendMessage: sendTranslationMessage,
+    stop: stopTranslation,
+    setMessages: setTranslationMessages,
+  } = useChat({
+    id: `translation-${targetLanguage?.name}-${nativeLanguage?.name}`,
+    transport,
+    onError: (err) => {
+      Alert.alert('Error', err.message || 'An unexpected error occurred.');
+    },
+    messages: [TRANSLATION_SYSTEM_MESSAGE],
+  });
+
   const isBusy = status === 'submitted' || status === 'streaming';
 
   const handleStop = useCallback(() => {
     if (status === 'submitted' || status === 'streaming') {
-      stop();
+      stop().catch(console.error);
       ignoreSpeechResultsRef.current = true;
     }
   }, [status, stop]);
 
-  const handleCopySelective = useCallback((text: string) => {
-    setCopySelectiveText(text);
-  }, []);
+  const handleTranslate = useCallback(
+    (text: string) => {
+      if (!(targetLanguage?.name && nativeLanguage?.name)) {
+        return;
+      }
+      sendTranslationMessage({
+        text: `Translate the following text from ${targetLanguage.name} to ${nativeLanguage.name}: ${text}`,
+        metadata: {
+          text,
+        },
+      }).catch(console.error);
+    },
+    [sendTranslationMessage, targetLanguage?.name, nativeLanguage?.name],
+  );
 
-  const handleDismissCopyModal = useCallback(() => {
-    setCopySelectiveText(null);
-  }, []);
+  const handleDismissTranslateModal = useCallback(() => {
+    stopTranslation().catch(console.error);
+    setTranslationMessages([TRANSLATION_SYSTEM_MESSAGE]);
+  }, [stopTranslation, setTranslationMessages]);
 
   const handleStartSpeech = useCallback(() => {
     ignoreSpeechResultsRef.current = false;
@@ -168,6 +209,18 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     clearFiles,
   ]);
 
+  useEffect(() => {
+    const loadLanguages = async () => {
+      const [savedNative, savedTarget] = await Promise.all([
+        getNativeLanguage(),
+        getTargetLanguage(),
+      ]);
+      setNativeLanguageState(savedNative ?? undefined);
+      setTargetLanguageState(savedTarget ?? undefined);
+    };
+    void loadLanguages();
+  }, []);
+
   // Send conversation starting message
   useEffect(() => {
     if (initialMessages.length === 0 && !conversationStartingMessageSentRef.current) {
@@ -201,11 +254,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                   ),
               )
               .map((message) => (
-                <MessageBubble
-                  key={message.id}
-                  message={message}
-                  onCopySelective={handleCopySelective}
-                />
+                <MessageBubble key={message.id} message={message} onTranslate={handleTranslate} />
               ))}
             {isBusy && (
               <HStack spacing={8}>
@@ -360,33 +409,69 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         </HStack>
       </VStack>
       <Modal
-        visible={copySelectiveText !== null}
+        visible={!!translationMessages[1]}
         animationType="slide"
         presentationStyle="pageSheet"
-        onRequestClose={handleDismissCopyModal}
+        onRequestClose={handleDismissTranslateModal}
       >
         <Host style={{ flex: 1 }} useViewportSizeMeasurement>
-          <VStack spacing={12} alignment="leading" modifiers={[padding({ all: 16 })]}>
+          <VStack spacing={24} alignment="leading" modifiers={[padding({ all: 16 })]}>
             <HStack spacing={8} alignment="center">
               <Spacer />
               <Button
                 label="Close"
                 systemImage="xmark.circle.fill"
-                onPress={handleDismissCopyModal}
+                onPress={handleDismissTranslateModal}
                 modifiers={[buttonStyle('borderless'), labelStyle('iconOnly')]}
               />
             </HStack>
             <ScrollView axes="vertical">
-              <TextField
-                key={copySelectiveText}
-                defaultValue={copySelectiveText ?? ''}
-                multiline
-                autoFocus
-                modifiers={[
-                  textFieldStyle('roundedBorder'),
-                  font({ size: Math.round(15 * fontScale) }),
-                ]}
-              />
+              <VStack spacing={12}>
+                {(() => {
+                  const messageToTranslate = (
+                    translationMessages[1]?.metadata as { text: string } | undefined
+                  )?.text;
+                  if (messageToTranslate) {
+                    return (
+                      <Text
+                        key={`toTranslate-${messageToTranslate}`}
+                        markdownEnabled
+                        modifiers={[font({ size: Math.round(16 * fontScale), weight: 'semibold' })]}
+                      >
+                        {messageToTranslate}
+                      </Text>
+                    );
+                  }
+                  return null;
+                })()}
+                <Spacer />
+                {translationMessages[2] ? (
+                  translationMessages[2].parts.map((part, i) => {
+                    if (part.type === 'text') {
+                      return (
+                        <Text
+                          // biome-ignore lint/suspicious/noArrayIndexKey: parts are ordered, index is stable within a message
+                          key={`translated-text-${i}`}
+                          markdownEnabled
+                          modifiers={[font({ size: Math.round(16 * fontScale) })]}
+                        >
+                          {part.text.replace(/^\n+/, '').replace(/\n+$/, '')}
+                        </Text>
+                      );
+                    }
+                    return null;
+                  })
+                ) : (
+                  <HStack spacing={8} alignment="center">
+                    <ProgressView />
+                    <Text
+                      modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}
+                    >
+                      Translating...
+                    </Text>
+                  </HStack>
+                )}
+              </VStack>
             </ScrollView>
           </VStack>
         </Host>
