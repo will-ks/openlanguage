@@ -41,6 +41,7 @@ export default function VoiceStep() {
             </Text>
           </VStack>
           <VoicePicker
+            label={'Voice'}
             targetLanguage={targetLanguage}
             selection={ttsVoice}
             onSelectionChange={setTtsVoice}
