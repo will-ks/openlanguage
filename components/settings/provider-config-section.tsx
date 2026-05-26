@@ -4,6 +4,7 @@ import {
   Image,
   Picker,
   ProgressView,
+  LabeledContent,
   Section,
   SecureField,
   Spacer,
@@ -97,9 +98,10 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
       return;
     }
 
+    const baseUrl = (await getBaseUrl(selectedProvider)) || undefined;
     setModelsLoading(true);
     try {
-      await fetchAndCacheModels(db, selectedProvider, apiKey);
+      await fetchAndCacheModels(db, selectedProvider, apiKey, baseUrl);
       await refreshAllModels();
       Alert.alert('Models Updated', `Models updated successfully.`);
     } catch (err) {
@@ -116,9 +118,10 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
       const pid = validateProviderId(newProvider);
       const apiKey = await getApiKey(pid);
       if (apiKey) {
+        const baseUrl = (await getBaseUrl(pid)) || undefined;
         setModelsLoading(true);
         try {
-          await fetchAndCacheModels(db, pid, apiKey);
+          await fetchAndCacheModels(db, pid, apiKey, baseUrl);
           await refreshAllModels();
         } catch (e) {
           console.error('Failed to fetch models on provider switch:', e);
@@ -139,9 +142,10 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
     setApiKeyInput('');
     await loadKeyStatus();
 
+    const baseUrl = (await getBaseUrl(selectedProvider)) || undefined;
     setModelsLoading(true);
     try {
-      await fetchAndCacheModels(db, selectedProvider, trimmed);
+      await fetchAndCacheModels(db, selectedProvider, trimmed, baseUrl);
       await refreshAllModels();
     } catch (e) {
       console.error('Failed to fetch models after saving API key:', e);
@@ -205,11 +209,13 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
             </HStack>
           </Button>
         ) : (
-          <SecureField
-            placeholder={currentPlaceholder}
-            onChangeText={setApiKeyInput}
-            onSubmit={handleSave}
-          />
+          <LabeledContent label="API Key">
+            <SecureField
+              placeholder={currentPlaceholder}
+              onChangeText={setApiKeyInput}
+              onSubmit={handleSave}
+            />
+          </LabeledContent>
         )}
         {!hasKey && (
           <Button
@@ -218,19 +224,21 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
             modifiers={[buttonStyle('borderedProminent')]}
           />
         )}
-        <TextField
-          key={`baseurl-${selectedProvider}`}
-          defaultValue={savedBaseUrl}
-          placeholder="https://api.example.com/v1 (optional)"
-          onChangeText={setBaseUrlInput}
-          onChangeFocus={(focused) => {
-            if (!focused) {
-              void handleBaseUrlBlur();
-            }
-          }}
-          keyboardType="url"
-          autocorrection={false}
-        />
+        <LabeledContent label="Base URL">
+          <TextField
+            key={`baseurl-${selectedProvider}`}
+            defaultValue={savedBaseUrl}
+            placeholder="https://api.example.com/v1 (optional)"
+            onChangeText={setBaseUrlInput}
+            onChangeFocus={(focused) => {
+              if (!focused) {
+                void handleBaseUrlBlur();
+              }
+            }}
+            keyboardType="url"
+            autocorrection={false}
+          />
+        </LabeledContent>
         {hasKey &&
           (modelsLoading ? (
             <HStack spacing={8} alignment="center">

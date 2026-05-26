@@ -11,24 +11,28 @@ export interface ModelOption {
   providerId: ProviderId;
 }
 
-const PROVIDER_MODEL_ENDPOINTS: Record<
+const PROVIDER_DEFAULTS: Record<
   ProviderId,
-  { url: string; authHeader: 'Authorization' | 'x-api-key' }
+  { baseUrl: string; modelsPath: string; authHeader: 'Authorization' | 'x-api-key' }
 > = {
   openrouter: {
-    url: 'https://openrouter.ai/api/v1/models',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    modelsPath: '/models',
     authHeader: 'Authorization',
   },
   openai: {
-    url: 'https://api.openai.com/v1/models',
+    baseUrl: 'https://api.openai.com/v1',
+    modelsPath: '/models',
     authHeader: 'Authorization',
   },
   zhipu: {
-    url: 'https://open.bigmodel.cn/api/paas/v4/models',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    modelsPath: '/models',
     authHeader: 'Authorization',
   },
   minimax: {
-    url: 'https://api.minimax.io/v1/models',
+    baseUrl: 'https://api.minimax.io/v1',
+    modelsPath: '/models',
     authHeader: 'Authorization',
   },
 };
@@ -44,9 +48,15 @@ interface ModelsListResponse {
   data?: RawModelResponse[];
 }
 
-async function fetchModelsFromApi(providerId: ProviderId, apiKey: string): Promise<ModelOption[]> {
-  const config = PROVIDER_MODEL_ENDPOINTS[providerId];
-  const response = await expoFetch(config.url, {
+async function fetchModelsFromApi(
+  providerId: ProviderId,
+  apiKey: string,
+  customBaseUrl?: string,
+): Promise<ModelOption[]> {
+  const config = PROVIDER_DEFAULTS[providerId];
+  const base = customBaseUrl || config.baseUrl;
+  const url = `${base.replace(/\/+$/, '')}${config.modelsPath}`;
+  const response = await expoFetch(url, {
     method: 'GET',
     headers: {
       [config.authHeader]: `Bearer ${apiKey}`,
@@ -77,8 +87,9 @@ export async function fetchAndCacheModels(
   db: SQLiteDatabase,
   providerId: ProviderId,
   apiKey: string,
+  customBaseUrl?: string,
 ): Promise<ModelOption[]> {
-  const models = await fetchModelsFromApi(providerId, apiKey);
+  const models = await fetchModelsFromApi(providerId, apiKey, customBaseUrl);
 
   await replaceCachedModels(
     db,
