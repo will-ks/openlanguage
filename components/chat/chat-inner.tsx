@@ -29,7 +29,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Modal, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
@@ -42,18 +42,8 @@ import { HIDDEN_SYSTEM_USER_MESSAGE_PREFIX } from '@/constants/messages';
 import { BEGIN_CONVERSATION_MESSAGE } from '@/constants/prompts';
 import { getNativeLanguage, getTargetLanguage } from '@/lib/secure-storage';
 import type { Locale } from '@/constants/locales';
-import type { UIMessage, UITool } from 'ai';
-
-const TRANSLATION_SYSTEM_MESSAGE: UIMessage<unknown, never, Record<string, UITool>> = {
-  id: 'translation-system',
-  role: 'system',
-  parts: [
-    {
-      type: 'text',
-      text: `You are a translation bot. The user will provide you with a text to translate. Respond with only the translated text.`,
-    },
-  ],
-};
+import { useGetCompletion } from '@/hooks/use-get-completion';
+import { useInfoModal } from '@/components/context/info-modal';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
   const db = useSQLiteContext();
@@ -75,6 +65,8 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const conversationStartingMessageSentRef = useRef(false);
   const [nativeLanguage, setNativeLanguageState] = useState<Locale | undefined>();
   const [targetLanguage, setTargetLanguageState] = useState<Locale | undefined>();
+  const { getCompletion, loading } = useGetCompletion();
+  const { show: showModal } = useInfoModal();
 
   const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
 
@@ -116,20 +108,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     },
   });
 
-  const {
-    messages: translationMessages,
-    sendMessage: sendTranslationMessage,
-    stop: stopTranslation,
-    setMessages: setTranslationMessages,
-  } = useChat({
-    id: `translation-${targetLanguage?.name}-${nativeLanguage?.name}`,
-    transport,
-    onError: (err) => {
-      Alert.alert('Error', err.message || 'An unexpected error occurred.');
-    },
-    messages: [TRANSLATION_SYSTEM_MESSAGE],
-  });
-
   const isBusy = status === 'submitted' || status === 'streaming';
 
   const handleStop = useCallback(() => {
@@ -140,24 +118,41 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   }, [status, stop]);
 
   const handleTranslate = useCallback(
-    (text: string) => {
+    (messageToTranslate: string) => {
       if (!(targetLanguage?.name && nativeLanguage?.name)) {
         return;
       }
-      sendTranslationMessage({
-        text: `Translate the following text from ${targetLanguage.name} to ${nativeLanguage.name}: ${text}`,
-        metadata: {
-          text,
-        },
-      }).catch(console.error);
-    },
-    [sendTranslationMessage, targetLanguage?.name, nativeLanguage?.name],
-  );
+      getCompletion(
+        `Translate the following text from ${targetLanguage.name} to ${nativeLanguage.name}`,
+        messageToTranslate,
+        {
+          onSuccess: (translation) => {
+            showModal(
+              'Translation',
+              <ScrollView axes="vertical">
+                <VStack spacing={12}>
+                  <Text
+                    key={`toTranslate-${messageToTranslate}`}
+                    markdownEnabled
+                    modifiers={[font({ weight: 'semibold' })]}
+                  >
+                    {messageToTranslate}
+                  </Text>
+                  <Spacer />
 
-  const handleDismissTranslateModal = useCallback(() => {
-    stopTranslation().catch(console.error);
-    setTranslationMessages([TRANSLATION_SYSTEM_MESSAGE]);
-  }, [stopTranslation, setTranslationMessages]);
+                  <Text markdownEnabled>{translation}</Text>
+                </VStack>
+              </ScrollView>,
+            );
+          },
+          onError: (err) => {
+            Alert.alert('Error', err.message || 'An unexpected error occurred.');
+          },
+        },
+      ).catch(console.error);
+    },
+    [targetLanguage?.name, nativeLanguage?.name, getCompletion, showModal],
+  );
 
   const handleStartSpeech = useCallback(() => {
     ignoreSpeechResultsRef.current = false;
@@ -208,18 +203,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     sendMessage,
     clearFiles,
   ]);
-
-  const translatedMessage = useMemo(() => {
-    const translationMessage = translationMessages[2];
-    if (!translationMessage) {
-      return '';
-    }
-    const translationTextPart = translationMessage.parts.find((part) => part.type === 'text');
-    if (!translationTextPart) {
-      return '';
-    }
-    return translationTextPart.text;
-  }, [translationMessages]);
 
   useEffect(() => {
     const loadLanguages = async () => {
@@ -420,59 +403,26 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
           )}
         </HStack>
       </VStack>
-      <Modal
-        visible={!!translationMessages[1]}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={handleDismissTranslateModal}
-      >
+      <Modal visible={loading} animationType="fade" transparent>
         <Host style={{ flex: 1 }} useViewportSizeMeasurement>
-          <VStack spacing={24} alignment="leading" modifiers={[padding({ all: 16 })]}>
-            <HStack spacing={8} alignment="center">
-              <Spacer />
-              <Button
-                label="Close"
-                systemImage="xmark.circle.fill"
-                onPress={handleDismissTranslateModal}
-                modifiers={[buttonStyle('borderless'), labelStyle('iconOnly')]}
-              />
-            </HStack>
-            <ScrollView axes="vertical">
-              <VStack spacing={12}>
-                {(() => {
-                  const messageToTranslate = (
-                    translationMessages[1]?.metadata as { text: string } | undefined
-                  )?.text;
-                  if (messageToTranslate) {
-                    return (
-                      <Text
-                        key={`toTranslate-${messageToTranslate}`}
-                        markdownEnabled
-                        modifiers={[font({ size: Math.round(16 * fontScale), weight: 'semibold' })]}
-                      >
-                        {messageToTranslate}
-                      </Text>
-                    );
-                  }
-                  return null;
-                })()}
-                <Spacer />
-                {translatedMessage ? (
-                  <Text markdownEnabled modifiers={[font({ size: Math.round(16 * fontScale) })]}>
-                    {translatedMessage}
-                  </Text>
-                ) : (
-                  <HStack spacing={8} alignment="center">
-                    <ProgressView />
-                    <Text
-                      modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}
-                    >
-                      Translating...
-                    </Text>
-                  </HStack>
-                )}
-              </VStack>
-            </ScrollView>
+          <VStack
+            alignment="center"
+            modifiers={[
+              frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
+              background({ rgba: 'rgba(0,0,0,0.4)' }),
+            ]}
+          >
+            <VStack
+              alignment="center"
+              spacing={16}
+              modifiers={[
+                frame({ width: 140, height: 140 }),
+                background(resolveColor(secondaryBackground, scheme)),
+                cornerRadius(20),
+              ]}
+            >
+              <ProgressView />
+            </VStack>
           </VStack>
         </Host>
       </Modal>

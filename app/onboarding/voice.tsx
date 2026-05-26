@@ -1,12 +1,5 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import {
-  buttonStyle,
-  font,
-  foregroundStyle,
-  frame,
-  padding,
-  textFieldStyle,
-} from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';

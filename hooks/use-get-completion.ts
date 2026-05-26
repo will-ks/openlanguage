@@ -3,8 +3,6 @@ import type { DirectChatTransport } from 'ai';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createTransport } from '@/lib/ai';
-import { resolveModel } from '@/lib/model-resolution';
-import { getAllModels } from '@/lib/models';
 import { getDefaultModelId } from '@/lib/secure-storage';
 
 interface GetCompletionOptions {
@@ -107,14 +105,11 @@ export function useGetCompletion() {
 
       try {
         const defaultModelId = await getDefaultModelId();
-        const allModels = await getAllModels(db);
-        const modelId = defaultModelId;
-        if (!modelId) {
+        if (!defaultModelId) {
           throw new Error('No model available');
         }
 
-        const resolved = await resolveModel(modelId, allModels);
-        const transport = await createTransport(db, resolved.modelId, systemPrompt);
+        const transport = await createTransport(db, defaultModelId, systemPrompt);
         proxyRef.current.setDelegate(transport);
 
         return await new Promise<string>((resolve, reject) => {
