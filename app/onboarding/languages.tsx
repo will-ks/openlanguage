@@ -1,5 +1,5 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { buttonStyle, font, foregroundStyle, frame } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
@@ -23,6 +23,7 @@ export default function LanguagesStep() {
         spacing={0}
         modifiers={[
           frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
+          padding({ horizontal: 16 }),
         ]}
       >
         <Spacer />

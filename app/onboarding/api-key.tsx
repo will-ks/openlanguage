@@ -81,6 +81,7 @@ export default function ApiKeyStep() {
         spacing={0}
         modifiers={[
           frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
+          padding({ horizontal: 16 }),
         ]}
       >
         <Spacer />

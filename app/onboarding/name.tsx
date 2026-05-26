@@ -22,6 +22,7 @@ export default function NameStep() {
         spacing={0}
         modifiers={[
           frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
+          padding({ horizontal: 16 }),
         ]}
       >
         <Spacer />
@@ -39,12 +40,7 @@ export default function NameStep() {
               Optional — the AI will use it to address you
             </Text>
           </VStack>
-          <TextField
-            placeholder="Your name"
-            defaultValue={username}
-            onChangeText={setUsername}
-            modifiers={[padding({ horizontal: 16 })]}
-          />
+          <TextField placeholder="Your name" defaultValue={username} onChangeText={setUsername} />
           <Button
             label="Continue"
             onPress={() => router.push('/onboarding/done')}

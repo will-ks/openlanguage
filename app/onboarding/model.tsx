@@ -9,7 +9,15 @@ import {
   Text,
   VStack,
 } from '@expo/ui/swift-ui';
-import { buttonStyle, font, foregroundStyle, frame, tag } from '@expo/ui/swift-ui/modifiers';
+import {
+  buttonStyle,
+  font,
+  foregroundStyle,
+  frame,
+  padding,
+  tag,
+  multilineTextAlignment,
+} from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
@@ -32,21 +40,33 @@ export default function ModelStep() {
         spacing={0}
         modifiers={[
           frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
+          padding({ horizontal: 16 }),
         ]}
       >
         <Spacer />
 
         <VStack spacing={24} alignment="center">
           <Image systemName="brain.head.profile" size={48} color={primary} />
-          <VStack spacing={4} alignment="center">
-            <Text modifiers={[font({ weight: 'semibold', size: 22 })]}>Default Model</Text>
+          <VStack spacing={12} alignment="center">
+            <Text modifiers={[font({ weight: 'semibold', size: 22 })]}>Choose Model</Text>
             <Text
               modifiers={[
                 foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
                 font({ size: 15 }),
+                multilineTextAlignment('center'),
               ]}
             >
-              This model will be used for new chats
+              The quality of the model chosen will determine the quality of your conversations.
+              Choose one that is fast and capable.
+            </Text>
+            <Text
+              modifiers={[
+                foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                font({ size: 15 }),
+                multilineTextAlignment('center'),
+              ]}
+            >
+              e.g. Claude Sonnet, GPT-5 Mini, Gemini 3.5 Flash, or similar.
             </Text>
           </VStack>
           {models.length > 0 ? (
