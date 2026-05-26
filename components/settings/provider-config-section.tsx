@@ -4,6 +4,7 @@ import {
   Image,
   Picker,
   ProgressView,
+  LabeledContent,
   Section,
   SecureField,
   Spacer,
@@ -205,11 +206,13 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
             </HStack>
           </Button>
         ) : (
-          <SecureField
-            placeholder={currentPlaceholder}
-            onChangeText={setApiKeyInput}
-            onSubmit={handleSave}
-          />
+          <LabeledContent label="API Key">
+            <SecureField
+              placeholder={currentPlaceholder}
+              onChangeText={setApiKeyInput}
+              onSubmit={handleSave}
+            />
+          </LabeledContent>
         )}
         {!hasKey && (
           <Button
@@ -218,19 +221,21 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
             modifiers={[buttonStyle('borderedProminent')]}
           />
         )}
-        <TextField
-          key={`baseurl-${selectedProvider}`}
-          defaultValue={savedBaseUrl}
-          placeholder="https://api.example.com/v1 (optional)"
-          onChangeText={setBaseUrlInput}
-          onChangeFocus={(focused) => {
-            if (!focused) {
-              void handleBaseUrlBlur();
-            }
-          }}
-          keyboardType="url"
-          autocorrection={false}
-        />
+        <LabeledContent label="Base URL">
+          <TextField
+            key={`baseurl-${selectedProvider}`}
+            defaultValue={savedBaseUrl}
+            placeholder="https://api.example.com/v1 (optional)"
+            onChangeText={setBaseUrlInput}
+            onChangeFocus={(focused) => {
+              if (!focused) {
+                void handleBaseUrlBlur();
+              }
+            }}
+            keyboardType="url"
+            autocorrection={false}
+          />
+        </LabeledContent>
         {hasKey &&
           (modelsLoading ? (
             <HStack spacing={8} alignment="center">
