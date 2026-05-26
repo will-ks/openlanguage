@@ -69,7 +69,12 @@ export default function ApiKeyStep() {
       if (trimmedUrl) {
         await saveBaseUrl(selectedProvider, trimmedUrl);
       }
-      const fetched = await fetchAndCacheModels(db, selectedProvider, trimmed, trimmedUrl || undefined);
+      const fetched = await fetchAndCacheModels(
+        db,
+        selectedProvider,
+        trimmed,
+        trimmedUrl || undefined,
+      );
       setModels(fetched);
       if (fetched.length > 0 && fetched[0]) {
         setDefaultModelId(fetched[0].id);
