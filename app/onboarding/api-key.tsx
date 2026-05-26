@@ -7,6 +7,7 @@ import {
   SecureField,
   Spacer,
   Text,
+  TextField,
   VStack,
 } from '@expo/ui/swift-ui';
 import {
@@ -24,7 +25,7 @@ import { useCallback } from 'react';
 import { primary } from '@/constants/colors';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { fetchAndCacheModels } from '@/lib/models';
-import { saveApiKey, setSelectedProvider } from '@/lib/secure-storage';
+import { saveApiKey, saveBaseUrl, setSelectedProvider } from '@/lib/secure-storage';
 import { validateProviderId } from '@/lib/validators';
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -41,6 +42,8 @@ export default function ApiKeyStep() {
     provider,
     apiKey,
     setApiKey,
+    baseUrl,
+    setBaseUrl,
     setModels,
     setDefaultModelId,
     isLoading,
@@ -62,7 +65,11 @@ export default function ApiKeyStep() {
     try {
       await saveApiKey(selectedProvider, trimmed);
       await setSelectedProvider(selectedProvider);
-      const fetched = await fetchAndCacheModels(db, selectedProvider, trimmed);
+      const trimmedUrl = baseUrl.trim();
+      if (trimmedUrl) {
+        await saveBaseUrl(selectedProvider, trimmedUrl);
+      }
+      const fetched = await fetchAndCacheModels(db, selectedProvider, trimmed, trimmedUrl || undefined);
       setModels(fetched);
       if (fetched.length > 0 && fetched[0]) {
         setDefaultModelId(fetched[0].id);
@@ -73,7 +80,7 @@ export default function ApiKeyStep() {
     } finally {
       setIsLoading(false);
     }
-  }, [apiKey, selectedProvider, db, setIsLoading, setError, setModels, setDefaultModelId]);
+  }, [apiKey, baseUrl, selectedProvider, db, setIsLoading, setError, setModels, setDefaultModelId]);
 
   return (
     <Host style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
@@ -107,6 +114,17 @@ export default function ApiKeyStep() {
                 textFieldStyle('roundedBorder'),
                 padding({ horizontal: 16, vertical: 12 }),
               ]}
+            />
+            <TextField
+              placeholder="Custom Base URL (optional)"
+              onChangeText={setBaseUrl}
+              onSubmit={() => void handleSave()}
+              modifiers={[
+                textFieldStyle('roundedBorder'),
+                padding({ horizontal: 16, vertical: 12 }),
+              ]}
+              keyboardType="url"
+              autocorrection={false}
             />
             {error && (
               <Text modifiers={[foregroundStyle({ type: 'color', color: '#FF3B30' })]}>
