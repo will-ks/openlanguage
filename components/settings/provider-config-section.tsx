@@ -98,9 +98,10 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
       return;
     }
 
+    const baseUrl = (await getBaseUrl(selectedProvider)) || undefined;
     setModelsLoading(true);
     try {
-      await fetchAndCacheModels(db, selectedProvider, apiKey);
+      await fetchAndCacheModels(db, selectedProvider, apiKey, baseUrl);
       await refreshAllModels();
       Alert.alert('Models Updated', `Models updated successfully.`);
     } catch (err) {
@@ -117,9 +118,10 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
       const pid = validateProviderId(newProvider);
       const apiKey = await getApiKey(pid);
       if (apiKey) {
+        const baseUrl = (await getBaseUrl(pid)) || undefined;
         setModelsLoading(true);
         try {
-          await fetchAndCacheModels(db, pid, apiKey);
+          await fetchAndCacheModels(db, pid, apiKey, baseUrl);
           await refreshAllModels();
         } catch (e) {
           console.error('Failed to fetch models on provider switch:', e);
@@ -140,9 +142,10 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
     setApiKeyInput('');
     await loadKeyStatus();
 
+    const baseUrl = (await getBaseUrl(selectedProvider)) || undefined;
     setModelsLoading(true);
     try {
-      await fetchAndCacheModels(db, selectedProvider, trimmed);
+      await fetchAndCacheModels(db, selectedProvider, trimmed, baseUrl);
       await refreshAllModels();
     } catch (e) {
       console.error('Failed to fetch models after saving API key:', e);
