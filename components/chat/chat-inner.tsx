@@ -28,7 +28,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, useColorScheme, useWindowDimensions } from 'react-native';
 import { MessageBubble } from '@/components/chat/message-bubble';
 import type { ChatInnerProps } from '@/components/chat/types';
@@ -37,6 +37,7 @@ import { background as bgColor, resolveColor, secondaryBackground } from '@/cons
 import { useChatPersistence } from '@/hooks/use-chat-persistence';
 import { useFileAttachments } from '@/hooks/use-file-attachments';
 import { useSpeechToText } from '@/hooks/use-speech-to-text';
+import { useStreamingSentences } from '@/hooks/use-streaming-sentences';
 import { useTextToSpeech } from '@/hooks/use-text-to-speech';
 
 function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatInnerProps) {
@@ -58,7 +59,19 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const { show: showModal } = useInfoModal();
   const ignoreSpeechResultsRef = useRef(false);
 
-  const { speak: speakMessage, stopSpeaking } = useTextToSpeech();
+  const { speak, stopSpeaking } = useTextToSpeech();
+  const {
+    feed,
+    feedFinal,
+    reset: resetSentences,
+  } = useStreamingSentences({
+    onSentence: useCallback(
+      (sentence: string) => {
+        speak([sentence]);
+      },
+      [speak],
+    ),
+  });
 
   const handleSpeechResult = useCallback((transcript: string) => {
     if (ignoreSpeechResultsRef.current) {
@@ -90,7 +103,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         message.parts
           ?.filter((p): p is { type: 'text'; text: string } => p.type === 'text')
           .map((p) => p.text) ?? [];
-      await speakMessage(textParts);
+      feedFinal(textParts.join(' '));
     },
     onError: (err) => {
       setMessages((prev) => prev.filter((msg) => msg.parts.length > 0));
@@ -100,12 +113,27 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
 
   const isBusy = status === 'submitted' || status === 'streaming';
 
+  useEffect(() => {
+    if (status !== 'streaming') return;
+
+    const lastMsg = messages[messages.length - 1];
+    if (!lastMsg || lastMsg.role !== 'assistant') return;
+
+    const text =
+      lastMsg.parts
+        ?.filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+        .map((p) => p.text)
+        .join(' ') ?? '';
+    feed(text);
+  }, [messages, status, feed]);
+
   const handleStop = useCallback(() => {
     if (status === 'submitted' || status === 'streaming') {
       stop();
+      stopSpeaking();
       ignoreSpeechResultsRef.current = true;
     }
-  }, [status, stop]);
+  }, [status, stop, stopSpeaking]);
 
   const handleCopySelective = useCallback(
     (text: string) => {
@@ -140,6 +168,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     }
 
     await stopSpeaking();
+    resetSentences();
     ignoreSpeechResultsRef.current = true;
 
     const parts = [];
@@ -171,6 +200,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
     pendingFiles,
     isBusy,
     stopSpeaking,
+    resetSentences,
     saveUserMessage,
     recognizing,
     stopSpeech,
