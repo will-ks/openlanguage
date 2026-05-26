@@ -1,7 +1,7 @@
 import { useChat } from '@ai-sdk/react';
 import type { DirectChatTransport } from 'ai';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createTransport } from '@/lib/ai';
 import { resolveModel } from '@/lib/model-resolution';
 import { getAllModels } from '@/lib/models';
@@ -55,6 +55,7 @@ export function useGetCompletion() {
   const rejectRef = useRef<((error: Error) => void) | null>(null);
   const callbacksRef = useRef<GetCompletionOptions>({});
   const sendingRef = useRef(false);
+  const [loading, setLoading] = useState(false);
 
   const { sendMessage } = useChat({
     transport: proxyRef.current.proxy,
@@ -69,6 +70,7 @@ export function useGetCompletion() {
       resolveRef.current = null;
       rejectRef.current = null;
       sendingRef.current = false;
+      setLoading(false);
     },
     onError: (err) => {
       callbacksRef.current.onError?.(err);
@@ -76,6 +78,7 @@ export function useGetCompletion() {
       resolveRef.current = null;
       rejectRef.current = null;
       sendingRef.current = false;
+      setLoading(false);
     },
   });
 
@@ -100,6 +103,7 @@ export function useGetCompletion() {
 
       callbacksRef.current = options ?? {};
       sendingRef.current = true;
+      setLoading(true);
 
       try {
         const defaultModelId = await getDefaultModelId();
@@ -126,5 +130,5 @@ export function useGetCompletion() {
     [db, sendMessage],
   );
 
-  return { getCompletion };
+  return { getCompletion, loading };
 }
