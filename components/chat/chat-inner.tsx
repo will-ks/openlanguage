@@ -77,7 +77,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   } = useStreamingSentences({
     onSentence: useCallback(
       (sentence: string) => {
-        speak([sentence]);
+        speak([sentence]).catch(console.error);
       },
       [speak],
     ),
