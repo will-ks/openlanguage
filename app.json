@@ -15,7 +15,8 @@
         "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition to transcribe your voice.",
         "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone to transcribe your voice.",
         "LSApplicationQueriesSchemes": ["settings-navigation"]
-      }
+      },
+      "usesNonExemptEncryption": false
     },
     "android": {
       "adaptiveIcon": {
