@@ -22,14 +22,32 @@ The tutor adapts to your level, corrects you naturally mid-conversation, and nev
 
 OpenLanguage is built with Expo / React Native, using only native SwiftUI components via [expo-ui](https://docs.expo.dev/versions/latest/sdk/ui/).
 
-## Development
+## Supported AI Providers
 
-### Pre-requisites
+AI APIs currently supported:
+- OpenAI / OpenAI compatible
+- Anthropic
+- OpenRouter
+- OpenResponses
+- DeepSeek
+- Fireworks
+- Groq
+- Mistral
+- Moonshot
+- TogetherAI
+- Zhipu AI (Z.AI)
+- MiniMax
+
+Under the hood we use [ai-sdk](https://ai-sdk.dev/), so extra providers are easily added.
+
+# Development
+
+## Pre-requisites
 - macOS
 - pnpm
 - Xcode
 
-### Get Started
+## Get Started
 ```shell
 # Install dependencies
 pnpm install
@@ -38,10 +56,10 @@ pnpm install
 pnpm ios
 ```
 
-## Contributing
+# Contributing
 
 Issues and pull requests are welcome.
 
-## License
+# License
 
 OpenLanguage is available under the [MIT License](LICENSE).
