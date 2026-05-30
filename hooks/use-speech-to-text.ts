@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { Platform } from 'react-native';
 import { getTargetLanguage } from '@/lib/secure-storage';
 
 interface UseSpeechToTextOptions {
@@ -25,13 +26,27 @@ export function useSpeechToText({ onResult, onEnd }: UseSpeechToTextOptions) {
     const transcript = event.results[0]?.transcript ?? '';
     onResult(transcript, event.isFinal);
   });
-  useSpeechRecognitionEvent('error', () => {});
+  useSpeechRecognitionEvent('error', (event) => {
+    console.warn('Speech recognition error:', event.error, event.message);
+  });
 
   const start = useCallback(async () => {
     const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!result.granted) {
       throw new SpeechRecognitionPermissionNotGrantedError();
     }
+
+    if (Platform.OS === 'ios') {
+      ExpoSpeechRecognitionModule.setCategoryIOS({
+        category: 'playAndRecord',
+        categoryOptions: ['defaultToSpeaker'],
+        mode: 'measurement',
+      });
+      ExpoSpeechRecognitionModule.setAudioSessionActiveIOS(true, {
+        notifyOthersOnDeactivation: true,
+      });
+    }
+
     const target = await getTargetLanguage();
     ExpoSpeechRecognitionModule.start({
       lang: target?.code,
