@@ -124,10 +124,14 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const isBusy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
-    if (status !== 'streaming') return;
+    if (status !== 'streaming') {
+      return;
+    }
 
     const lastMsg = messages[messages.length - 1];
-    if (!lastMsg || lastMsg.role !== 'assistant') return;
+    if (!lastMsg || lastMsg.role !== 'assistant') {
+      return;
+    }
 
     const text =
       lastMsg.parts
@@ -140,7 +144,7 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
   const handleStop = useCallback(() => {
     if (status === 'submitted' || status === 'streaming') {
       stop().catch(console.error);
-      stopSpeaking();
+      stopSpeaking().catch(console.error);
       ignoreSpeechResultsRef.current = true;
     }
   }, [status, stop, stopSpeaking]);
@@ -336,39 +340,16 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
         )}
 
         {/* Input area */}
-        <HStack
-          spacing={8}
-          alignment="center"
-          modifiers={[padding({ horizontal: 16, vertical: 8 })]}
-        >
-          <Menu
-            label="Attach"
-            systemImage="plus.circle.fill"
-            modifiers={[
-              buttonStyle('borderless'),
-              labelStyle('iconOnly'),
-              controlSize('large'),
-              font({ size: 28 }),
-              foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
-              disabled(isBusy),
-            ]}
-          >
-            <Button systemImage="camera" onPress={takePhoto} modifiers={[buttonStyle('plain')]}>
-              <Text>Take picture</Text>
-            </Button>
-            <Button systemImage="photo" onPress={pickImage} modifiers={[buttonStyle('plain')]}>
-              <Text>Photo</Text>
-            </Button>
-            <Button systemImage="doc" onPress={pickDocument} modifiers={[buttonStyle('plain')]}>
-              <Text>File</Text>
-            </Button>
-          </Menu>
+        <VStack spacing={16} modifiers={[padding({ horizontal: 16, vertical: 8 })]}>
           <TextField
             key={textFieldKey}
             placeholder="Message..."
             onChangeText={setInputText}
             onSubmit={handleSend}
             defaultValue={inputText}
+            multiline
+            allowNewlines
+            numberOfLines={5}
             modifiers={[
               textFieldStyle('plain'),
               padding({ horizontal: 14, vertical: 10 }),
@@ -377,24 +358,10 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
               disabled(isBusy),
             ]}
           />
-          {recognizing ? (
-            <Button
-              label="Stop listening"
-              systemImage="mic.fill"
-              onPress={stopSpeech}
-              modifiers={[
-                buttonStyle('borderless'),
-                labelStyle('iconOnly'),
-                controlSize('large'),
-                font({ size: 28 }),
-                foregroundStyle({ type: 'color', color: 'red' }),
-              ]}
-            />
-          ) : (
-            <Button
-              label="Speech"
-              systemImage="mic"
-              onPress={handleStartSpeech}
+          <HStack alignment="center" modifiers={[frame({ maxWidth: Number.MAX_SAFE_INTEGER })]}>
+            <Menu
+              label="Attach"
+              systemImage="plus.circle.fill"
               modifiers={[
                 buttonStyle('borderless'),
                 labelStyle('iconOnly'),
@@ -403,35 +370,61 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
                 foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
                 disabled(isBusy),
               ]}
-            />
-          )}
-          {isBusy ? (
+            >
+              <Button systemImage="camera" onPress={takePhoto} modifiers={[buttonStyle('plain')]}>
+                <Text>Take picture</Text>
+              </Button>
+              <Button systemImage="photo" onPress={pickImage} modifiers={[buttonStyle('plain')]}>
+                <Text>Photo</Text>
+              </Button>
+              <Button systemImage="doc" onPress={pickDocument} modifiers={[buttonStyle('plain')]}>
+                <Text>File</Text>
+              </Button>
+            </Menu>
+            <Spacer />
             <Button
-              label="Stop"
-              systemImage="stop.circle.fill"
-              onPress={handleStop}
+              label="Speak"
+              systemImage={recognizing ? 'mic.fill' : 'mic'}
+              onPress={recognizing ? stopSpeech : handleStartSpeech}
               modifiers={[
-                buttonStyle('borderless'),
+                buttonStyle('glass'),
                 labelStyle('iconOnly'),
                 controlSize('large'),
                 font({ size: 28 }),
+                foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+                disabled(isBusy),
+                foregroundStyle({ type: 'color', color: recognizing ? 'red' : 'secondary' }),
               ]}
             />
-          ) : (
-            <Button
-              label="Send"
-              systemImage="arrow.up.circle.fill"
-              onPress={handleSend}
-              modifiers={[
-                buttonStyle('borderless'),
-                labelStyle('iconOnly'),
-                controlSize('large'),
-                font({ size: 28 }),
-                disabled(!(inputText.trim() || pendingFiles.length > 0)),
-              ]}
-            />
-          )}
-        </HStack>
+            <Spacer />
+            {isBusy ? (
+              <Button
+                label="Stop"
+                systemImage="stop.circle.fill"
+                onPress={handleStop}
+                modifiers={[
+                  buttonStyle('borderless'),
+                  labelStyle('iconOnly'),
+                  controlSize('large'),
+                  font({ size: 28 }),
+                ]}
+              />
+            ) : (
+              <Button
+                label="Send"
+                systemImage="arrow.up.circle.fill"
+                onPress={handleSend}
+                modifiers={[
+                  buttonStyle('borderless'),
+                  labelStyle('iconOnly'),
+                  controlSize('large'),
+                  font({ size: 28 }),
+                  disabled(!(inputText.trim() || pendingFiles.length > 0)),
+                ]}
+              />
+            )}
+          </HStack>
+        </VStack>
       </VStack>
       <Modal visible={loading} animationType="fade" transparent>
         <Host style={{ flex: 1 }} useViewportSizeMeasurement>
@@ -439,7 +432,6 @@ function ChatInner({ transport, initialMessages, chatId, onTitleChange }: ChatIn
             alignment="center"
             modifiers={[
               frame({ maxWidth: Number.MAX_SAFE_INTEGER, maxHeight: Number.MAX_SAFE_INTEGER }),
-              background({ rgba: 'rgba(0,0,0,0.4)' }),
             ]}
           >
             <VStack
