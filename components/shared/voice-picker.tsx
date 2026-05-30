@@ -141,9 +141,14 @@ export function VoicePicker({
       </Picker>
       <VStack spacing={16} alignment={'leading'}>
         {voicesByQuality.Premium.length + voicesByQuality.Enhanced.length === 0 && (
-          <Text
-            modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}
-          >{`You have no high quality voices installed for ${locale.name}`}</Text>
+          <>
+            <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+              {`Note: You have no high quality voices installed for ${locale.name}`}.
+            </Text>
+            <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+              {`Press below to find out how to install one`}.
+            </Text>
+          </>
         )}
         <Button
           label={'Install More Voices'}

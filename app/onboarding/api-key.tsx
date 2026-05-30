@@ -113,7 +113,7 @@ export default function ApiKeyStep() {
           </VStack>
           <VStack spacing={8} alignment="center">
             <SecureField
-              placeholder={PLACEHOLDERS[selectedProvider] ?? ''}
+              placeholder={PLACEHOLDERS[selectedProvider] ?? 'your-api-key'}
               onChangeText={setApiKey}
               onSubmit={() => void handleSave()}
               modifiers={[

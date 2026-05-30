@@ -1,8 +1,7 @@
-import { Form, Host, Section, Text, TextField, Toggle } from '@expo/ui/swift-ui';
+import { Form, Host, LabeledContent, Section, Text, TextField, Toggle } from '@expo/ui/swift-ui';
 import { foregroundStyle, listStyle } from '@expo/ui/swift-ui/modifiers';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { AboutSection } from '@/components/settings/about-section';
 import { ModelSection } from '@/components/settings/model-section';
 import { ProviderConfigSection } from '@/components/settings/provider-config-section';
 import { TtsSection } from '@/components/settings/tts-section';
@@ -94,17 +93,17 @@ export default function SettingsScreen() {
               await setCorrectMe(v);
             }}
           />
-          <TextField
-            defaultValue={username}
-            placeholder="Your name (optional)"
-            onChangeText={async (v) => {
-              setUsernameState(v);
-              await setUsername(v);
-            }}
-          />
+          <LabeledContent label="My name is">
+            <TextField
+              defaultValue={username}
+              placeholder="My name (optional)"
+              onChangeText={async (v) => {
+                setUsernameState(v);
+                await setUsername(v);
+              }}
+            />
+          </LabeledContent>
         </Section>
-
-        <AboutSection />
       </Form>
     </Host>
   );
