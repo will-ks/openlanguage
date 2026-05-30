@@ -632,59 +632,6 @@ export const SCENARIOS = [
         ],
       },
       {
-        category: '🩺 Health & Fitness',
-        items: [
-          {
-            title: '🤒 Describing Symptoms',
-            description: 'Explain how you feel when sick: headache, fever, cough.',
-            aiPrompt:
-              "You are a doctor. Ask the learner what's wrong. Teach body parts and symptoms. Use 'I have a...' and 'It hurts'. Encourage describing the feeling.",
-          },
-          {
-            title: '💊 At the Pharmacy',
-            description: 'Ask for medicine and explain your condition.',
-            aiPrompt:
-              "You are a pharmacist. The learner needs medication. Ask about symptoms and allergies. Practice 'I need something for...', 'Do you have...?' and dosage instructions.",
-          },
-          {
-            title: '🥗 Healthy Eating',
-            description: 'Discuss nutrition, diets, and healthy habits.',
-            aiPrompt:
-              "You are a nutritionist. Ask about the learner's diet. Use present simple for habits. Introduce quantifiers: 'a lot of', 'some', 'a little'. Discuss balanced meals.",
-          },
-          {
-            title: '💪 Exercise Routine',
-            description: 'Describe a weekly workout plan.',
-            aiPrompt:
-              "You are a fitness coach. Ask about the learner's exercise routine. Use present simple and adverbs of frequency. Teach 'work out', 'stretch', 'strength training'.",
-          },
-          {
-            title: '🧠 Mental Health',
-            description: 'Talk about stress, relaxation, and self-care.',
-            aiPrompt:
-              "You are a counselor. Ask how the learner manages stress. Use phrases like 'I feel stressed', 'I relax by...'. Introduce vocabulary for emotions and coping strategies.",
-          },
-          {
-            title: "📅 Doctor's Appointment",
-            description: 'Make an appointment and discuss medical history.',
-            aiPrompt:
-              'You are a receptionist at a clinic. Schedule an appointment. Ask for personal details and reason for visit. Use polite request and future tense.',
-          },
-          {
-            title: '🩹 Injuries and Accidents',
-            description: 'Describe a minor accident and what happened.',
-            aiPrompt:
-              "You are a first aider. The learner describes a small injury. Use past tense to narrate the event. Teach words like 'break', 'sprain', 'cut', 'burn'.",
-          },
-          {
-            title: '💤 Sleep and Rest',
-            description: 'Discuss sleep habits and importance of rest.',
-            aiPrompt:
-              "You are a sleep specialist. Ask about bedtime, quality of sleep. Use present simple and 'should' for advice. Encourage comparisons (better/worse) and reasons.",
-          },
-        ],
-      },
-      {
         category: '💼 Work & Careers',
         items: [
           {
@@ -765,22 +712,10 @@ export const SCENARIOS = [
               "You are a remote team member. Ask about the learner's experience with video calls. Use past simple for previous experiences. Teach 'mute', 'share screen', 'virtual meeting'.",
           },
           {
-            title: '🔒 Cybersecurity Basics',
-            description: 'Talk about passwords, privacy, and staying safe online.',
-            aiPrompt:
-              "You are a cybersecurity expert. Ask about the learner's online safety habits. Use 'should' and 'must'. Introduce 'password', 'hack', 'phishing', 'two-factor authentication'.",
-          },
-          {
             title: '⌚ Gadgets & Devices',
             description: 'Discuss favorite gadgets: laptops, tablets, smartwatches.',
             aiPrompt:
               "You are a tech reviewer. Ask what gadgets the learner owns or wants. Use comparative and superlative forms. Teach 'portable', 'durable', 'battery life'.",
-          },
-          {
-            title: '🧠 Social Media and Mental Health',
-            description: 'Discuss the positive and negative effects of social media.',
-            aiPrompt:
-              "You are a psychologist. Discuss how social media affects mood. Use present simple and phrases like 'I think', 'in my opinion'. Encourage balanced arguments.",
           },
           {
             title: '🚀 Future of Technology',
@@ -915,7 +850,7 @@ export const SCENARIOS = [
             title: '🌳 Pros of Country Living',
             description: 'Describe benefits of rural life: nature, peace, space.',
             aiPrompt:
-              "You are a farmer. Talk about fresh air, quiet, community. Use adjectives like 'peaceful', 'spacious', 'healthy'. Ask the learner if they would enjoy that.",
+              "You are a farmer. Talk about fresh air, quiet, community. Use adjectives like 'peaceful', 'spacious', 'simple'. Ask the learner if they would enjoy that.",
           },
           {
             title: '🚜 Cons of Country Living',
@@ -1067,49 +1002,43 @@ export const SCENARIOS = [
             title: '🗳️ Democracy vs. Authoritarianism',
             description: 'Compare different political systems and their effects on society.',
             aiPrompt:
-              "You are a political scientist. Debate the merits of democracy vs. authoritarianism. Use subjunctive mood and complex conditionals. Introduce specialized vocabulary: 'civil liberties', 'checks and balances', 'regime'.",
+              "You are a debate club debater. Debate the merits of democracy vs. authoritarianism. Use subjunctive mood and complex conditionals. Introduce specialized vocabulary: 'civil liberties', 'checks and balances', 'regime'.",
           },
           {
             title: '🛂 Immigration Policies',
             description: 'Discuss the pros and cons of open borders and immigration controls.',
             aiPrompt:
-              'You are a policy analyst. Engage in a nuanced debate on immigration. Use passive voice and impersonal structures. Encourage the learner to present arguments from multiple perspectives.',
+              'You are a debate club debater. Engage in a nuanced debate on immigration. Use passive voice and impersonal structures. Encourage the learner to present arguments from multiple perspectives.',
           },
           {
             title: '💵 Universal Basic Income',
             description: 'Explore the idea of giving every citizen a basic income.',
             aiPrompt:
-              "You are an economist. Discuss UBI: benefits, drawbacks, feasibility. Use hypothetical structures 'would', 'could', 'might'. Introduce terms like 'labor market', 'inflation', 'social welfare'.",
-          },
-          {
-            title: '🗣️ Political Correctness',
-            description: 'Debate the role of political correctness in modern language.',
-            aiPrompt:
-              'You are a linguist. Talk about how language evolves with society. Use present perfect and conditional. Encourage the learner to give examples from their culture.',
+              "You are a debate club debater. Discuss UBI: benefits, drawbacks, feasibility. Use hypothetical structures 'would', 'could', 'might'. Introduce terms like 'labor market', 'inflation', 'social welfare'.",
           },
           {
             title: '🏥 Public vs. Private Healthcare',
             description: 'Compare healthcare systems and their efficiency.',
             aiPrompt:
-              "You are a healthcare consultant. Analyze pros and cons. Use comparison and contrast structures. Introduce 'privatization', 'universal coverage', 'waiting times'.",
+              "You are a debate club debater. Analyze pros and cons. Use comparison and contrast structures. Introduce 'privatization', 'universal coverage', 'waiting times'.",
           },
           {
             title: '🗳️ Voting Age and Civic Duty',
             description: 'Debate whether the voting age should be lowered or raised.',
             aiPrompt:
-              "You are a political activist. Argue for or against. Use persuasive language and rhetorical questions. Practice advanced sentence structures: 'not only... but also', 'as long as'.",
+              "You are a debate club debater. Argue for or against. Use persuasive language and rhetorical questions. Practice advanced sentence structures: 'not only... but also', 'as long as'.",
           },
           {
             title: '📢 Freedom of Speech',
             description: 'Discuss limits of free speech and hate speech laws.',
             aiPrompt:
-              "You are a constitutional lawyer. Explore ethical boundaries. Use formal register and argumentative phrases: 'on the one hand... on the other hand', 'it could be argued that'.",
+              "You are a debate club debater. Explore ethical boundaries. Use formal register and argumentative phrases: 'on the one hand... on the other hand', 'it could be argued that'.",
           },
           {
             title: '📣 Populism in Modern Politics',
             description: 'Analyze the rise of populist movements around the world.',
             aiPrompt:
-              'You are a journalist covering elections. Use present perfect to describe recent trends. Challenge the learner to define populism and give examples. Use abstract nouns.',
+              'You are a debate club debater. Use present perfect to describe recent trends. Challenge the learner to define populism and give examples. Use abstract nouns.',
           },
         ],
       },
@@ -1231,12 +1160,6 @@ export const SCENARIOS = [
               "You are an HR manager. The learner wants to negotiate salary. Use polite but firm language. Practice phrases like 'I was hoping for', 'based on my experience'. Use conditional structures.",
           },
           {
-            title: '📄 Contract Terms',
-            description: 'Review and negotiate terms of a business contract.',
-            aiPrompt:
-              'You are a corporate lawyer. Discuss clauses: payment, deadlines, liabilities. Use formal register and precise vocabulary. Ask the learner to propose changes.',
-          },
-          {
             title: '🤝 Partnership Agreement',
             description: 'Draft a partnership agreement with mutual benefits.',
             aiPrompt:
@@ -1342,12 +1265,6 @@ export const SCENARIOS = [
               'Explore the social and economic transformations of the 18th-19th centuries.',
             aiPrompt:
               "You are an economic historian. Use cause-effect language. Introduce 'urbanization', 'proletariat', 'innovation'. Ask the learner to compare to modern technological shifts.",
-          },
-          {
-            title: '🌍 Colonialism and Its Legacy',
-            description: 'Debate the long-term impacts of colonization on modern societies.',
-            aiPrompt:
-              "You are a postcolonial scholar. Use nuanced vocabulary: 'hegemony', 'assimilation', 'resistance'. Challenge the learner to adopt different perspectives. Use 'it is often overlooked that'.",
           },
           {
             title: '🪖 World War I or II',
@@ -1497,22 +1414,10 @@ export const SCENARIOS = [
               "You are a poet. Help the learner articulate romantic or familial love. Use metaphors and similes. Expand vocabulary: 'devotion', 'tenderness', 'passion'. Encourage creative expression.",
           },
           {
-            title: '🖤 Grief and Loss',
-            description: 'Talk about sadness, mourning, and coping with loss.',
-            aiPrompt:
-              "You are a grief counselor. Use sensitive language. Allow the learner to share feelings. Vocabulary: 'bereavement', 'sorrow', 'memory'. Use past and present tenses appropriately.",
-          },
-          {
             title: '😡 Anger and Frustration',
             description: 'Express irritation, rage, or annoyance constructively.',
             aiPrompt:
               "You are a conflict resolution coach. Help the learner vent appropriately. Use 'I feel... when...', 'it makes me angry that...'. Introduce 'outrage', 'resentment', 'fury'. Practice calming phrases.",
-          },
-          {
-            title: '😰 Fear and Anxiety',
-            description: 'Describe what makes you afraid or anxious and how to soothe.',
-            aiPrompt:
-              "You are a psychologist. Ask about specific fears. Use 'phobia', 'dread', 'panic'. Practice reassurance phrases: 'it's normal to feel...', 'one way to cope is...'.",
           },
           {
             title: '🎉 Joy and Excitement',
@@ -1527,10 +1432,10 @@ export const SCENARIOS = [
               "You are a philosopher of emotions. Distinguish jealousy from envy. Use 'covet', 'resent', 'green with envy'. Practice accepting these feelings and reframing them.",
           },
           {
-            title: '😳 Shame and Embarrassment',
-            description: 'Talk about embarrassing moments and feelings of shame.',
+            title: '😳 A Funny Mistake',
+            description: 'Talk about a silly mistake.',
             aiPrompt:
-              "You are a compassionate friend. Create a safe space. Use past narrative to tell a story that caused shame. Introduce 'mortified', 'humiliated', 'blush'. Discuss overcoming.",
+              'You are a friend. Ask the learner to tell you about a time they made a silly, non-serious mistake, like mixing up two words. Keep it light and humorous.',
           },
           {
             title: '🙏 Gratitude and Appreciation',
@@ -1578,12 +1483,6 @@ export const SCENARIOS = [
             description: 'Learn about a major cultural holiday and its traditions.',
             aiPrompt:
               'You are a local celebrating a holiday (e.g., Day of the Dead, Diwali, Christmas). Describe food, activities, meaning. Use present tense for customs. Encourage comparison to own traditions.',
-          },
-          {
-            title: '🤫 Taboo Topics',
-            description: 'Discuss which subjects are considered sensitive or off-limits.',
-            aiPrompt:
-              "You are a cross-cultural commentator. Identify topics like religion, politics, death. Use 'avoid', 'sensitive', 'offend'. Roleplay navigating a conversation when a taboo arises.",
           },
           {
             title: '🗣️ Indirect Communication',
