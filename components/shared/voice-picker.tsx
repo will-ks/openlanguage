@@ -161,10 +161,9 @@ export function VoicePicker({
                 <Text>2. Then navigate to Spoken Content (or Read & Speak).</Text>
                 <Text>3. Then navigate to Voices.</Text>
                 <Text>4. Tap the language you want.</Text>
-                <Text>
-                  5. Tap the download icon of the voice you want to install. Look for "(Premium)" or
-                  "(Enhanced)" voices for the best quality.
-                </Text>
+                <Text>5. Tap the download icon of the voice you want to install.</Text>
+                <Text>Look for "(Premium)" or "(Enhanced)" voices for the best quality.</Text>
+                <Text>Siri voices are not usable, unfortunately.</Text>
                 <Button
                   label={'Open Settings To Install More Voices  '}
                   onPress={openVoicesSettings}
