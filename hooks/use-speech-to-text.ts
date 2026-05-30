@@ -36,7 +36,7 @@ export function useSpeechToText({ onResult, onEnd }: UseSpeechToTextOptions) {
     ExpoSpeechRecognitionModule.start({
       lang: target?.code,
       interimResults: true,
-      continuous: false,
+      continuous: true,
       addsPunctuation: true,
     });
   }, []);
