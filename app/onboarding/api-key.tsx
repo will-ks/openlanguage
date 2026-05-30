@@ -18,12 +18,13 @@ import {
   padding,
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
+import { useColorScheme } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
-import { primary } from '@/constants/colors';
+import { background, primary, resolveColor } from '@/constants/colors';
 import { fetchAndCacheModels } from '@/lib/models';
 import { saveApiKey, saveBaseUrl, setSelectedProvider } from '@/lib/secure-storage';
 import { validateProviderId } from '@/lib/validators';
@@ -38,6 +39,8 @@ const PLACEHOLDERS: Record<string, string> = {
 export default function ApiKeyStep() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const colorSchemeResult = useColorScheme();
+    const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const {
     provider,
     apiKey,
@@ -88,7 +91,7 @@ export default function ApiKeyStep() {
   }, [apiKey, baseUrl, selectedProvider, db, setIsLoading, setError, setModels, setDefaultModelId]);
 
   return (
-    <Host style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <Host style={{ flex: 1, backgroundColor: resolveColor(background, scheme), paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <VStack
         spacing={0}
         modifiers={[

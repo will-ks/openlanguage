@@ -1,10 +1,11 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
+import { useColorScheme } from 'react-native';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
-import { success } from '@/constants/colors';
+import { background, resolveColor, success } from '@/constants/colors';
 import {
   setDefaultModelId,
   setNativeLanguage,
@@ -17,6 +18,8 @@ import {
 
 export default function DoneStep() {
   const insets = useSafeAreaInsets();
+  const colorSchemeResult = useColorScheme();
+    const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { defaultModelId, nativeLanguage, targetLanguage, ttsVoice, username } = useOnboarding();
 
   const handleComplete = useCallback(async () => {
@@ -40,6 +43,7 @@ export default function DoneStep() {
     <Host
       style={{
         flex: 1,
+        backgroundColor: resolveColor(background, scheme),
         paddingTop: insets.top,
         paddingBottom: insets.bottom,
         paddingHorizontal: 20,

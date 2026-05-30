@@ -1,18 +1,22 @@
 import { Button, Host, Image, Spacer, Text, TextField, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
+import { useColorScheme } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
-import { primary } from '@/constants/colors';
+import { background, primary, resolveColor } from '@/constants/colors';
 
 export default function NameStep() {
   const insets = useSafeAreaInsets();
+  const colorSchemeResult = useColorScheme();
+    const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { username, setUsername } = useOnboarding();
 
   return (
     <Host
       style={{
         flex: 1,
+        backgroundColor: resolveColor(background, scheme),
         paddingTop: insets.top,
         paddingBottom: insets.bottom,
         paddingHorizontal: 20,
