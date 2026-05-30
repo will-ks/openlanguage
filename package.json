@@ -14,7 +14,8 @@
     "format:check": "biome format .",
     "check": "biome check .",
     "check:fix": "biome check --write .",
-    "check:unsafe": "biome check --write --unsafe ."
+    "check:unsafe": "biome check --write --unsafe .",
+    "rebuild": "npx expo prebuild --clean"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.81",
