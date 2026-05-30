@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react';
 
 const SENTENCE_END_RE = /[.!?。！？]+/g;
+const SENTENCE_FULL_RE = /[^.!?。！？]+[.!?。！？]+/g;
 
 interface UseStreamingSentencesOptions {
   onSentence: (sentence: string) => void;
@@ -26,8 +27,8 @@ export function useStreamingSentences({ onSentence }: UseStreamingSentencesOptio
     const newSentences = unprocessed.slice(0, lastBoundary);
     processedLengthRef.current += lastBoundary;
 
-    for (const sentence of newSentences.split(SENTENCE_END_RE)) {
-      const trimmed = sentence.trim();
+    for (const match of newSentences.matchAll(SENTENCE_FULL_RE)) {
+      const trimmed = match[0].trim();
       if (trimmed) {
         onSentenceRef.current(trimmed);
       }
