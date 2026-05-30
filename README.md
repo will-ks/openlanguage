@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./icon.png" width="180" height="180" alt="Open Language logo" />
+  <img src="./icon.png" width="180" height="180" alt="OpenLanguage logo" />
   <h1>OpenLanguage</h1>
   <p><strong>The free and open source conversational language tutor for iOS.</strong></p>
 </div>
@@ -39,6 +39,10 @@ AI APIs currently supported:
 - MiniMax
 
 Under the hood we use [ai-sdk](https://ai-sdk.dev/), so extra providers are easily added.
+
+# Screenshots
+
+![Screenshot 1](./screenshot-1.png "screenshot-1") ![Screenshot 2](screenshot-2.png "screenshot-2") ![Screenshot 3](screenshot-3.png "screenshot-3")
 
 # Development
 
