@@ -60,7 +60,7 @@ export function ModelSection({ allModels }: ModelSectionProps) {
         >
           {allModels.map((m) => (
             <Text key={m.id} modifiers={[tag(m.id)]}>
-              {`${m.provider} – ${m.name}`}
+              {m.name}
             </Text>
           ))}
         </Picker>

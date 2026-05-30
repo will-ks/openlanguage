@@ -79,7 +79,7 @@ export default function ModelStep() {
               onSelectionChange={(v) => setDefaultModelId(v)}
               label="Model"
             >
-              {models.map((m) => (
+              {[...models].sort((a, b) => a.name.localeCompare(b.name)).map((m) => (
                 <Text key={m.id} modifiers={[tag(m.id)]}>
                   {m.name}
                 </Text>
