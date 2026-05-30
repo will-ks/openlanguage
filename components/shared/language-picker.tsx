@@ -22,7 +22,7 @@ export function LanguagePicker({ selection, onSelectionChange, label }: Language
     >
       {LOCALES.map((l) => (
         <Text key={l.code} modifiers={[tag(l.code)]}>
-          {l.name}
+          {l.flag} {l.name}
         </Text>
       ))}
     </Picker>

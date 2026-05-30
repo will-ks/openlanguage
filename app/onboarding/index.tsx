@@ -26,7 +26,7 @@ export default function WelcomeStep() {
         <Spacer />
 
         <VStack spacing={24} alignment="center">
-          <Image systemName="sparkles" size={64} color={primary} />
+          <Image systemName="globe" size={64} color={primary} />
           <VStack spacing={8} alignment="center">
             <Text modifiers={[font({ weight: 'bold', size: 28 })]}>Welcome to</Text>
             <Text modifiers={[font({ weight: 'bold', size: 28 })]}>OpenLanguage</Text>

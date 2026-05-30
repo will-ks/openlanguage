@@ -40,10 +40,12 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [nativeLanguage, setNativeLanguage] = useState<Locale>({
     code: 'en-US',
     name: 'English (United States)',
+    flag: '🇺🇸',
   });
   const [targetLanguage, setTargetLanguage] = useState<Locale>({
     code: 'es-ES',
     name: 'Spanish (Spain)',
+    flag: '🇪🇸',
   });
   const [ttsVoice, setTtsVoice] = useState('');
   const [username, setUsername] = useState('');
