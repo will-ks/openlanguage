@@ -1,5 +1,13 @@
+import { createAnthropic } from '@ai-sdk/anthropic';
+import { createDeepSeek } from '@ai-sdk/deepseek';
+import { createFireworks } from '@ai-sdk/fireworks';
+import { createGroq } from '@ai-sdk/groq';
+import { createMistral } from '@ai-sdk/mistral';
+import { createMoonshotAI } from '@ai-sdk/moonshotai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import { createOpenResponses } from '@ai-sdk/open-responses';
+import { createTogetherAI } from '@ai-sdk/togetherai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { DirectChatTransport, ToolLoopAgent } from 'ai';
 import { fetch as expoFetch } from 'expo/fetch';
@@ -63,6 +71,116 @@ function createProviderModel(
         name: 'minimax',
         // biome-ignore lint/style/useNamingConvention: AI SDK property name
         baseURL: baseUrl || 'https://api.minimax.io/v1',
+        apiKey,
+        fetch: expoFetchCast,
+      });
+      return provider(modelId);
+    }
+    case 'anthropic': {
+      const provider = createAnthropic({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'mistral': {
+      const provider = createMistral({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'deepseek': {
+      const provider = createDeepSeek({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'openai-compatible': {
+      const provider = createOpenAICompatible({
+        name: 'openai-compatible',
+        // biome-ignore lint/style/useNamingConvention: AI SDK property name
+        baseURL: baseUrl ?? '',
+        apiKey,
+        fetch: expoFetchCast,
+      });
+      return provider(modelId);
+    }
+    case 'groq': {
+      const provider = createGroq({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'moonshotai': {
+      const provider = createMoonshotAI({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'fireworks': {
+      const provider = createFireworks({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'togetherai': {
+      const provider = createTogetherAI({
+        apiKey,
+        fetch: expoFetchCast,
+        ...(baseUrl
+          ? {
+              // biome-ignore lint/style/useNamingConvention: AI SDK property name
+              baseURL: baseUrl,
+            }
+          : {}),
+      });
+      return provider(modelId);
+    }
+    case 'open-responses': {
+      const provider = createOpenResponses({
+        name: 'open-responses',
+        url: baseUrl ?? '',
         apiKey,
         fetch: expoFetchCast,
       });

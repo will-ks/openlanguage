@@ -11,6 +11,15 @@ const PROVIDERS: { id: ProviderId; label: string }[] = [
   { id: 'openai', label: 'OpenAI' },
   { id: 'zhipu', label: 'Zhipu AI (Z.AI)' },
   { id: 'minimax', label: 'MiniMax' },
+  { id: 'anthropic', label: 'Anthropic' },
+  { id: 'mistral', label: 'Mistral' },
+  { id: 'deepseek', label: 'DeepSeek' },
+  { id: 'openai-compatible', label: 'OpenAI Compatible' },
+  { id: 'groq', label: 'Groq' },
+  { id: 'moonshotai', label: 'Moonshot AI' },
+  { id: 'fireworks', label: 'Fireworks' },
+  { id: 'togetherai', label: 'Together.ai' },
+  { id: 'open-responses', label: 'Open Responses' },
 ];
 
 export default function ProviderStep() {

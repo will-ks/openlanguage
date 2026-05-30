@@ -36,6 +36,15 @@ const PROVIDERS: { id: ProviderId; label: string; placeholder: string }[] = [
   { id: 'openai', label: 'OpenAI', placeholder: 'sk-...' },
   { id: 'zhipu', label: 'Zhipu AI (Z.AI)', placeholder: 'your-zhipu-api-key' },
   { id: 'minimax', label: 'MiniMax', placeholder: 'your-minimax-api-key' },
+  { id: 'anthropic', label: 'Anthropic', placeholder: 'sk-ant-...' },
+  { id: 'mistral', label: 'Mistral', placeholder: 'your-mistral-api-key' },
+  { id: 'deepseek', label: 'DeepSeek', placeholder: 'sk-...' },
+  { id: 'openai-compatible', label: 'OpenAI Compatible', placeholder: 'your-api-key' },
+  { id: 'groq', label: 'Groq', placeholder: 'gsk_...' },
+  { id: 'moonshotai', label: 'Moonshot AI', placeholder: 'sk-...' },
+  { id: 'fireworks', label: 'Fireworks', placeholder: 'your-fireworks-api-key' },
+  { id: 'togetherai', label: 'Together.ai', placeholder: 'your-together-api-key' },
+  { id: 'open-responses', label: 'Open Responses', placeholder: 'your-api-key' },
 ];
 
 interface ProviderConfigSectionProps {

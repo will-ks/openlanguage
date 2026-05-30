@@ -35,6 +35,51 @@ const PROVIDER_DEFAULTS: Record<
     modelsPath: '/models',
     authHeader: 'Authorization',
   },
+  anthropic: {
+    baseUrl: 'https://api.anthropic.com/v1',
+    modelsPath: '/models',
+    authHeader: 'x-api-key',
+  },
+  mistral: {
+    baseUrl: 'https://api.mistral.ai/v1',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  deepseek: {
+    baseUrl: 'https://api.deepseek.com',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  'openai-compatible': {
+    baseUrl: '',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  groq: {
+    baseUrl: 'https://api.groq.com/openai/v1',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  moonshotai: {
+    baseUrl: 'https://api.moonshot.ai/v1',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  fireworks: {
+    baseUrl: 'https://api.fireworks.ai/inference/v1',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  togetherai: {
+    baseUrl: 'https://api.together.xyz/v1',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
+  'open-responses': {
+    baseUrl: '',
+    modelsPath: '/models',
+    authHeader: 'Authorization',
+  },
 };
 
 interface RawModelResponse {

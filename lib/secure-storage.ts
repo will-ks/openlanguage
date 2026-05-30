@@ -2,13 +2,35 @@ import * as SecureStore from 'expo-secure-store';
 import type { Locale } from '@/constants/locales';
 import { validateProviderId } from './validators';
 
-export type ProviderId = 'openrouter' | 'openai' | 'zhipu' | 'minimax';
+export type ProviderId =
+  | 'openrouter'
+  | 'openai'
+  | 'zhipu'
+  | 'minimax'
+  | 'anthropic'
+  | 'mistral'
+  | 'deepseek'
+  | 'openai-compatible'
+  | 'groq'
+  | 'moonshotai'
+  | 'fireworks'
+  | 'togetherai'
+  | 'open-responses';
 
 const API_KEY_NAMES: Record<ProviderId, string> = {
   openrouter: 'openrouter_api_key',
   openai: 'openai_api_key',
   zhipu: 'zhipu_api_key',
   minimax: 'minimax_api_key',
+  anthropic: 'anthropic_api_key',
+  mistral: 'mistral_api_key',
+  deepseek: 'deepseek_api_key',
+  'openai-compatible': 'openai_compatible_api_key',
+  groq: 'groq_api_key',
+  moonshotai: 'moonshotai_api_key',
+  fireworks: 'fireworks_api_key',
+  togetherai: 'togetherai_api_key',
+  'open-responses': 'open_responses_api_key',
 };
 
 const BASE_URL_NAMES: Record<ProviderId, string> = {
@@ -16,6 +38,15 @@ const BASE_URL_NAMES: Record<ProviderId, string> = {
   openai: 'openai_base_url',
   zhipu: 'zhipu_base_url',
   minimax: 'minimax_base_url',
+  anthropic: 'anthropic_base_url',
+  mistral: 'mistral_base_url',
+  deepseek: 'deepseek_base_url',
+  'openai-compatible': 'openai_compatible_base_url',
+  groq: 'groq_base_url',
+  moonshotai: 'moonshotai_base_url',
+  fireworks: 'fireworks_base_url',
+  togetherai: 'togetherai_base_url',
+  'open-responses': 'open_responses_base_url',
 };
 
 const SELECTED_PROVIDER_KEY = 'selected_provider';
@@ -46,7 +77,21 @@ export async function getSelectedProvider(): Promise<ProviderId> {
   return validateProviderId(provider);
 }
 
-export const ALL_PROVIDER_IDS: ProviderId[] = ['openrouter', 'openai', 'zhipu', 'minimax'];
+export const ALL_PROVIDER_IDS: ProviderId[] = [
+  'openrouter',
+  'openai',
+  'zhipu',
+  'minimax',
+  'anthropic',
+  'mistral',
+  'deepseek',
+  'openai-compatible',
+  'groq',
+  'moonshotai',
+  'fireworks',
+  'togetherai',
+  'open-responses',
+];
 
 export async function hasAnyApiKey(): Promise<boolean> {
   for (const provider of ALL_PROVIDER_IDS) {
