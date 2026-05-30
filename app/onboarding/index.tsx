@@ -29,7 +29,7 @@ export default function WelcomeStep() {
           <Image systemName="sparkles" size={64} color={primary} />
           <VStack spacing={8} alignment="center">
             <Text modifiers={[font({ weight: 'bold', size: 28 })]}>Welcome to</Text>
-            <Text modifiers={[font({ weight: 'bold', size: 28 })]}>OpenFluent</Text>
+            <Text modifiers={[font({ weight: 'bold', size: 28 })]}>OpenLanguage</Text>
           </VStack>
           <Text
             modifiers={[

@@ -11,7 +11,7 @@
 
 # Overview
 
-OpenFluent pairs a capable AI tutor with voice I/O so you can practice speaking and listening the way you actually learn a language — by using it. 
+OpenLanguage pairs a capable AI tutor with voice I/O so you can practice speaking and listening the way you actually learn a language — by using it. 
 
 The tutor adapts to your level, corrects you naturally mid-conversation, and never gets tired of your questions. Pre-made conversation topics for every level make jumping in a breeze.
 
