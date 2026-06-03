@@ -1,4 +1,4 @@
-import { Form, Host, LabeledContent, Section, Text, TextField, Toggle } from '@expo/ui/swift-ui';
+import { Form, Host, Section, Text, Toggle } from '@expo/ui/swift-ui';
 import { foregroundStyle, listStyle } from '@expo/ui/swift-ui/modifiers';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
@@ -13,11 +13,9 @@ import {
   getCorrectMe,
   getNativeLanguage,
   getTargetLanguage,
-  getUsername,
   setCorrectMe,
   setNativeLanguage,
   setTargetLanguage,
-  setUsername,
 } from '@/lib/secure-storage';
 
 export default function SettingsScreen() {
@@ -26,7 +24,6 @@ export default function SettingsScreen() {
   const [nativeLanguage, setNativeLanguageState] = useState<Locale | undefined>();
   const [targetLanguage, setTargetLanguageState] = useState<Locale | undefined>();
   const [correctMe, setCorrectMeState] = useState(true);
-  const [username, setUsernameState] = useState('');
 
   const loadModels = useCallback(async () => {
     const models = await getAllModels(db);
@@ -35,16 +32,14 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     const loadLanguages = async () => {
-      const [savedNative, savedTarget, savedCorrect, savedUsername] = await Promise.all([
+      const [savedNative, savedTarget, savedCorrect] = await Promise.all([
         getNativeLanguage(),
         getTargetLanguage(),
         getCorrectMe(),
-        getUsername(),
       ]);
       setNativeLanguageState(savedNative ?? undefined);
       setTargetLanguageState(savedTarget ?? undefined);
       setCorrectMeState(savedCorrect);
-      setUsernameState(savedUsername ?? '');
     };
     void loadLanguages();
   }, []);
@@ -93,16 +88,6 @@ export default function SettingsScreen() {
               await setCorrectMe(v);
             }}
           />
-          <LabeledContent label="My name is">
-            <TextField
-              defaultValue={username}
-              placeholder="My name (optional)"
-              onChangeText={async (v) => {
-                setUsernameState(v);
-                await setUsername(v);
-              }}
-            />
-          </LabeledContent>
         </Section>
       </Form>
     </Host>

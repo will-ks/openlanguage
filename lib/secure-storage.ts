@@ -168,20 +168,6 @@ export async function setCorrectMe(enabled: boolean): Promise<void> {
   await SecureStore.setItemAsync(CORRECT_ME_KEY, enabled ? 'true' : 'false');
 }
 
-const USERNAME_KEY = 'username';
-
-export async function getUsername(): Promise<string | null> {
-  return await SecureStore.getItemAsync(USERNAME_KEY);
-}
-
-export async function setUsername(name: string): Promise<void> {
-  await SecureStore.setItemAsync(USERNAME_KEY, name);
-}
-
-export async function deleteUsername(): Promise<void> {
-  await SecureStore.deleteItemAsync(USERNAME_KEY);
-}
-
 const NATIVE_LANGUAGE_KEY = 'native_language';
 
 export async function getNativeLanguage(): Promise<Locale | null> {
@@ -205,22 +191,19 @@ export async function setTargetLanguage(locale: Locale): Promise<void> {
 }
 
 export interface PromptSettings {
-  username: string | undefined;
   nativeLanguage: string;
   targetLanguage: string;
   correctionsEnabled: boolean;
 }
 
 export async function getPromptSettings(): Promise<PromptSettings> {
-  const [username, nativeLocale, targetLocale, correctMe] = await Promise.all([
-    getUsername(),
+  const [nativeLocale, targetLocale, correctMe] = await Promise.all([
     getNativeLanguage(),
     getTargetLanguage(),
     getCorrectMe(),
   ]);
 
   return {
-    username: username ?? undefined,
     nativeLanguage: nativeLocale?.name ?? 'English',
     targetLanguage: targetLocale?.name ?? 'English',
     correctionsEnabled: correctMe,

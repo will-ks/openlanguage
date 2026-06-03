@@ -55,7 +55,7 @@ export default function VoiceStep() {
           </VStack>
           <Button
             label="Continue"
-            onPress={() => router.push('/onboarding/name')}
+            onPress={() => router.push('/onboarding/done')}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

@@ -23,8 +23,6 @@ interface OnboardingContextValue {
   setTargetLanguage: (v: Locale) => void;
   ttsVoice: string;
   setTtsVoice: (v: string) => void;
-  username: string;
-  setUsername: (v: string) => void;
 }
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
@@ -48,7 +46,6 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     flag: '🇪🇸',
   });
   const [ttsVoice, setTtsVoice] = useState('');
-  const [username, setUsername] = useState('');
 
   return (
     <OnboardingContext.Provider
@@ -73,8 +70,6 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         setTargetLanguage,
         ttsVoice,
         setTtsVoice,
-        username,
-        setUsername,
       }}
     >
       {children}

@@ -11,7 +11,6 @@ export default function OnboardingLayout() {
         <Stack.Screen name="model" />
         <Stack.Screen name="languages" />
         <Stack.Screen name="voice" />
-        <Stack.Screen name="name" />
         <Stack.Screen name="done" />
       </Stack>
     </OnboardingProvider>

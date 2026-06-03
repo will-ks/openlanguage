@@ -13,14 +13,13 @@ import {
   setTargetLanguage,
   setTtsEnabled,
   setTtsVoice,
-  setUsername,
 } from '@/lib/secure-storage';
 
 export default function DoneStep() {
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
     const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
-  const { defaultModelId, nativeLanguage, targetLanguage, ttsVoice, username } = useOnboarding();
+  const { defaultModelId, nativeLanguage, targetLanguage, ttsVoice } = useOnboarding();
 
   const handleComplete = useCallback(async () => {
     if (defaultModelId) {
@@ -32,12 +31,9 @@ export default function DoneStep() {
       await setTtsVoice(ttsVoice);
     }
     await setTtsEnabled(!!ttsVoice);
-    if (username.trim()) {
-      await setUsername(username.trim());
-    }
     await setOnboardingCompleted();
     router.replace('/');
-  }, [defaultModelId, nativeLanguage, targetLanguage, ttsVoice, username]);
+  }, [defaultModelId, nativeLanguage, targetLanguage, ttsVoice]);
 
   return (
     <Host
