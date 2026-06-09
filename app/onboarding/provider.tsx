@@ -1,7 +1,14 @@
 import { Button, Host, Image, Picker, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { buttonStyle, font, foregroundStyle, frame, padding, tag } from '@expo/ui/swift-ui/modifiers';
-import { useColorScheme } from 'react-native';
+import {
+  buttonStyle,
+  font,
+  foregroundStyle,
+  frame,
+  padding,
+  tag,
+} from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
+import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { background, primary, resolveColor } from '@/constants/colors';
@@ -26,7 +33,7 @@ const PROVIDERS: { id: ProviderId; label: string }[] = [
 export default function ProviderStep() {
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
-    const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
+  const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { provider, setProvider } = useOnboarding();
 
   return (
@@ -70,7 +77,7 @@ export default function ProviderStep() {
           </Picker>
           <Button
             label="Next"
-            onPress={() => router.push('/onboarding/api-key')}
+            onPress={() => router.push('/onboarding/privacy')}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

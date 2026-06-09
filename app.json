@@ -2,11 +2,12 @@
   "expo": {
     "name": "OpenLanguage",
     "slug": "open-language",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "openlanguage",
     "userInterfaceStyle": "automatic",
+    "privacyPolicyUrl": "https://raw.githubusercontent.com/challenga-org/openlanguage/refs/heads/main/assets/app-store-privacy-policy.md",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,

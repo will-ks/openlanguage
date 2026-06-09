@@ -7,6 +7,7 @@ export default function OnboardingLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="provider" />
+        <Stack.Screen name="privacy" />
         <Stack.Screen name="api-key" />
         <Stack.Screen name="model" />
         <Stack.Screen name="languages" />

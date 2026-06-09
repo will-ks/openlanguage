@@ -1,6 +1,7 @@
-import { Form, Host, Section, Text, Toggle } from '@expo/ui/swift-ui';
+import { Button, Form, Host, Section, Text, Toggle } from '@expo/ui/swift-ui';
 import { foregroundStyle, listStyle } from '@expo/ui/swift-ui/modifiers';
 import { useSQLiteContext } from 'expo-sqlite';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import { ModelSection } from '@/components/settings/model-section';
 import { ProviderConfigSection } from '@/components/settings/provider-config-section';
@@ -87,6 +88,23 @@ export default function SettingsScreen() {
               setCorrectMeState(v);
               await setCorrectMe(v);
             }}
+          />
+        </Section>
+        <Section
+          title="Privacy"
+          footer={
+            <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+              OpenLanguage collects nothing. No analytics. No tracking.
+            </Text>
+          }
+        >
+          <Button
+            label="Privacy Policy"
+            onPress={() =>
+              void WebBrowser.openBrowserAsync(
+                'https://raw.githubusercontent.com/challenga-org/openlanguage/refs/heads/main/assets/app-store-privacy-policy.md',
+              )
+            }
           />
         </Section>
       </Form>

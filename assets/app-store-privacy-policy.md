@@ -24,7 +24,6 @@ You cannot use OpenLanguage without adding your own API key from an AI provider 
 The following information is stored locally on your device using iOS standard storage mechanisms and is never transmitted to us:
 
 - Your API key(s) for the AI provider(s) you configure - stored on device in iOS Keychain
-- Your chosen name (used in AI prompts) - stored on device in iOS Keychain
 - Your native language (used in AI prompts) - stored on device in iOS Keychain
 - Your target learning language (used in AI prompts) - stored on device in iOS Keychain
 - Your conversation history with the AI - stored on device in Local SQLite
@@ -35,10 +34,11 @@ This data can be deleted at any time by clearing the app's data or uninstalling 
 
 When you use OpenLanguage to have a conversation with an AI, the following are sent as part of the prompt to **your chosen AI provider** (not to us):
 
-- Your chosen name
 - Your native language
 - Your target language
+- Your skill level and conversation scenario
 - Your chat messages and the AI's responses
+- Images and documents you attach to messages
 
 **We have no access to, control over, or visibility into these conversations.** The data processing, storage, and any additional data collection practices of your AI provider are governed solely by that provider's own privacy policy and terms of service.
 

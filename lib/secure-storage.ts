@@ -196,6 +196,17 @@ export interface PromptSettings {
   correctionsEnabled: boolean;
 }
 
+const PRIVACY_CONSENTED_KEY = 'privacy_consented';
+
+export async function getPrivacyConsented(): Promise<boolean> {
+  const val = await SecureStore.getItemAsync(PRIVACY_CONSENTED_KEY);
+  return val === 'true';
+}
+
+export async function setPrivacyConsented(): Promise<void> {
+  await SecureStore.setItemAsync(PRIVACY_CONSENTED_KEY, 'true');
+}
+
 export async function getPromptSettings(): Promise<PromptSettings> {
   const [nativeLocale, targetLocale, correctMe] = await Promise.all([
     getNativeLanguage(),
