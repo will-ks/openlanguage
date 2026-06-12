@@ -9,7 +9,6 @@ import { background, resolveColor, success } from '@/constants/colors';
 import {
   setDefaultModelId,
   setNativeLanguage,
-  setOnboardingCompleted,
   setTargetLanguage,
   setTtsEnabled,
   setTtsVoice,
@@ -31,7 +30,6 @@ export default function DoneStep() {
       await setTtsVoice(ttsVoice);
     }
     await setTtsEnabled(!!ttsVoice);
-    await setOnboardingCompleted();
     router.replace('/');
   }, [defaultModelId, nativeLanguage, targetLanguage, ttsVoice]);
 

@@ -21,7 +21,7 @@ import { type ChatWithLastMessage, deleteChat, getChatsWithLastMessage } from '@
 import { onChatUpdated } from '@/lib/chat-events';
 import type { ModelOption } from '@/lib/models';
 import { getAllModels } from '@/lib/models';
-import { getOnboardingCompleted, hasAnyApiKey } from '@/lib/secure-storage';
+import { hasAnyApiKey, isOnboardingComplete } from '@/lib/secure-storage';
 import { safeJsonParse } from '@/lib/validators';
 
 interface MessagePart {
@@ -62,13 +62,13 @@ export default function ChatListScreen() {
       getChatsWithLastMessage(db),
       getAllModels(db),
       hasAnyApiKey(),
-      getOnboardingCompleted(),
+      isOnboardingComplete(),
     ]);
     setChats(result);
     setModels(allModels);
     setHasProviders(anyKey);
 
-    if (!(onboardingDone || anyKey)) {
+    if (!onboardingDone) {
       router.replace('/onboarding' as RelativePathString);
       return;
     }

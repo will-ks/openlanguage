@@ -26,7 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { background, primary, resolveColor } from '@/constants/colors';
 import { fetchAndCacheModels } from '@/lib/models';
-import { saveApiKey, saveBaseUrl, setSelectedProvider } from '@/lib/secure-storage';
+import { saveApiKey, saveBaseUrl, setOnboardingStepCompleted, setSelectedProvider } from '@/lib/secure-storage';
 import { validateProviderId } from '@/lib/validators';
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -82,6 +82,7 @@ export default function ApiKeyStep() {
       if (fetched.length > 0 && fetched[0]) {
         setDefaultModelId(fetched[0].id);
       }
+      await setOnboardingStepCompleted('api-key');
       router.push('/onboarding/model');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to verify API key');

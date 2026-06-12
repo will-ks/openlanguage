@@ -2,16 +2,23 @@ import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
 import { useColorScheme } from 'react-native';
 import { router } from 'expo-router';
+import { useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { LanguagePicker } from '@/components/shared/language-picker';
 import { background, primary, resolveColor } from '@/constants/colors';
+import { setOnboardingStepCompleted } from '@/lib/secure-storage';
 
 export default function LanguagesStep() {
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
     const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { nativeLanguage, setNativeLanguage, targetLanguage, setTargetLanguage } = useOnboarding();
+
+  const handleContinue = useCallback(async () => {
+    await setOnboardingStepCompleted('languages');
+    router.push('/onboarding/voice');
+  }, []);
 
   return (
     <Host
@@ -77,7 +84,7 @@ export default function LanguagesStep() {
           </VStack>
           <Button
             label="Continue"
-            onPress={() => router.push('/onboarding/voice')}
+            onPress={() => void handleContinue()}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

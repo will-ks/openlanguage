@@ -20,15 +20,22 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { useColorScheme } from 'react-native';
 import { router } from 'expo-router';
+import { useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { background, primary, resolveColor } from '@/constants/colors';
+import { setOnboardingStepCompleted } from '@/lib/secure-storage';
 
 export default function ModelStep() {
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
     const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { models, defaultModelId, setDefaultModelId, isLoading } = useOnboarding();
+
+  const handleContinue = useCallback(async () => {
+    await setOnboardingStepCompleted('model');
+    router.push('/onboarding/languages');
+  }, []);
 
   return (
     <Host
@@ -99,7 +106,7 @@ export default function ModelStep() {
           )}
           <Button
             label="Continue"
-            onPress={() => router.push('/onboarding/languages')}
+            onPress={() => void handleContinue()}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

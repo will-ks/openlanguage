@@ -146,15 +146,50 @@ export async function setTtsVoice(identifier: string): Promise<void> {
   await SecureStore.setItemAsync(TTS_VOICE_KEY, identifier);
 }
 
-const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
+export const ONBOARDING_STEPS = [
+  'provider',
+  'privacy',
+  'api-key',
+  'model',
+  'languages',
+  'voice',
+] as const;
 
-export async function getOnboardingCompleted(): Promise<boolean> {
-  const val = await SecureStore.getItemAsync(ONBOARDING_COMPLETED_KEY);
+export type OnboardingStepId = (typeof ONBOARDING_STEPS)[number];
+
+const ONBOARDING_STEP_KEY_PREFIX = 'onboarding_step_';
+
+export async function getOnboardingStepCompleted(stepId: OnboardingStepId): Promise<boolean> {
+  const val = await SecureStore.getItemAsync(`${ONBOARDING_STEP_KEY_PREFIX}${stepId}`);
   return val === 'true';
 }
 
-export async function setOnboardingCompleted(): Promise<void> {
-  await SecureStore.setItemAsync(ONBOARDING_COMPLETED_KEY, 'true');
+export async function setOnboardingStepCompleted(stepId: OnboardingStepId): Promise<void> {
+  await SecureStore.setItemAsync(`${ONBOARDING_STEP_KEY_PREFIX}${stepId}`, 'true');
+}
+
+export async function areAllOnboardingStepsCompleted(): Promise<boolean> {
+  for (const step of ONBOARDING_STEPS) {
+    const done = await getOnboardingStepCompleted(step);
+    if (!done) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export async function getFirstIncompleteOnboardingStep(): Promise<OnboardingStepId | null> {
+  for (const step of ONBOARDING_STEPS) {
+    const done = await getOnboardingStepCompleted(step);
+    if (!done) {
+      return step;
+    }
+  }
+  return null;
+}
+
+export async function isOnboardingComplete(): Promise<boolean> {
+  return areAllOnboardingStepsCompleted();
 }
 
 const CORRECT_ME_KEY = 'correct_me';

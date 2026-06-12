@@ -1,17 +1,24 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
 import { useColorScheme } from 'react-native';
-import { router } from 'expo-router';
+import { type RelativePathString, router } from 'expo-router';
+import { useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { VoicePicker } from '@/components/shared/voice-picker';
 import { background, primary, resolveColor } from '@/constants/colors';
+import { setOnboardingStepCompleted } from '@/lib/secure-storage';
 
 export default function VoiceStep() {
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
     const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { targetLanguage, ttsVoice, setTtsVoice } = useOnboarding();
+
+  const handleContinue = useCallback(async () => {
+    await setOnboardingStepCompleted('voice');
+    router.push('/onboarding/done' as RelativePathString);
+  }, []);
 
   return (
     <Host
@@ -55,7 +62,7 @@ export default function VoiceStep() {
           </VStack>
           <Button
             label="Continue"
-            onPress={() => router.push('/onboarding/done')}
+            onPress={() => void handleContinue()}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

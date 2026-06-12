@@ -1,6 +1,14 @@
-import { createContext, type ReactNode, useContext, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import type { Locale } from '@/constants/locales';
 import type { ModelOption } from '@/lib/models';
+import {
+  getBaseUrl,
+  getDefaultModelId,
+  getNativeLanguage,
+  getSelectedProvider,
+  getTargetLanguage,
+  getTtsVoice,
+} from '@/lib/secure-storage';
 
 interface OnboardingContextValue {
   provider: string;
@@ -46,6 +54,27 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     flag: '🇪🇸',
   });
   const [ttsVoice, setTtsVoice] = useState('');
+
+  useEffect(() => {
+    async function loadDefaults() {
+      const [storedProvider, storedBaseUrl, storedModelId, storedNative, storedTarget, storedVoice] =
+        await Promise.all([
+          getSelectedProvider(),
+          getBaseUrl(provider as Parameters<typeof getBaseUrl>[0]).catch(() => null),
+          getDefaultModelId(),
+          getNativeLanguage(),
+          getTargetLanguage(),
+          getTtsVoice(),
+        ]);
+      setProvider(storedProvider);
+      if (storedBaseUrl) setBaseUrl(storedBaseUrl);
+      if (storedModelId) setDefaultModelId(storedModelId);
+      if (storedNative) setNativeLanguage(storedNative);
+      if (storedTarget) setTargetLanguage(storedTarget);
+      if (storedVoice) setTtsVoice(storedVoice);
+    }
+    void loadDefaults();
+  }, []);
 
   return (
     <OnboardingContext.Provider

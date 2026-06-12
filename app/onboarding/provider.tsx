@@ -8,11 +8,13 @@ import {
   tag,
 } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
+import { useCallback } from 'react';
 import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { background, primary, resolveColor } from '@/constants/colors';
 import type { ProviderId } from '@/lib/secure-storage';
+import { setOnboardingStepCompleted } from '@/lib/secure-storage';
 
 const PROVIDERS: { id: ProviderId; label: string }[] = [
   { id: 'openrouter', label: 'OpenRouter' },
@@ -35,6 +37,11 @@ export default function ProviderStep() {
   const colorSchemeResult = useColorScheme();
   const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const { provider, setProvider } = useOnboarding();
+
+  const handleNext = useCallback(async () => {
+    await setOnboardingStepCompleted('provider');
+    router.push('/onboarding/privacy');
+  }, []);
 
   return (
     <Host
@@ -77,7 +84,7 @@ export default function ProviderStep() {
           </Picker>
           <Button
             label="Next"
-            onPress={() => router.push('/onboarding/privacy')}
+            onPress={() => void handleNext()}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

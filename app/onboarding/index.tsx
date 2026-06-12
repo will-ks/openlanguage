@@ -1,14 +1,39 @@
 import { Button, Host, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { buttonStyle, font, foregroundStyle, frame, padding } from '@expo/ui/swift-ui/modifiers';
 import { useColorScheme } from 'react-native';
-import { router } from 'expo-router';
+import { type RelativePathString, router } from 'expo-router';
+import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { background, primary, resolveColor } from '@/constants/colors';
+import { getFirstIncompleteOnboardingStep } from '@/lib/secure-storage';
+
+const STEP_ROUTES: Record<string, string> = {
+  provider: '/onboarding/provider',
+  privacy: '/onboarding/privacy',
+  'api-key': '/onboarding/api-key',
+  model: '/onboarding/model',
+  languages: '/onboarding/languages',
+  voice: '/onboarding/voice',
+};
 
 export default function WelcomeStep() {
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
-    const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
+  const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
+
+  useEffect(() => {
+    async function redirectToIncompleteStep() {
+      const step = await getFirstIncompleteOnboardingStep();
+      if (step && STEP_ROUTES[step]) {
+        router.replace(STEP_ROUTES[step] as RelativePathString);
+      }
+    }
+    void redirectToIncompleteStep();
+  }, []);
+
+  const handleGetStarted = () => {
+    router.push('/onboarding/provider');
+  };
 
   return (
     <Host
@@ -45,7 +70,7 @@ export default function WelcomeStep() {
           </Text>
           <Button
             label="Get Started"
-            onPress={() => router.push('/onboarding/provider')}
+            onPress={handleGetStarted}
             modifiers={[buttonStyle('borderedProminent'), frame({ minWidth: 200 })]}
           />
         </VStack>

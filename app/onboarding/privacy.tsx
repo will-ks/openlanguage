@@ -7,7 +7,7 @@ import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { background, primary, resolveColor } from '@/constants/colors';
-import { setPrivacyConsented } from '@/lib/secure-storage';
+import { setOnboardingStepCompleted, setPrivacyConsented } from '@/lib/secure-storage';
 
 const PRIVACY_POLICY_URL =
   'https://raw.githubusercontent.com/challenga-org/openlanguage/refs/heads/main/assets/app-store-privacy-policy.md';
@@ -38,6 +38,7 @@ export default function PrivacyStep() {
 
   const handleAgree = useCallback(async () => {
     await setPrivacyConsented();
+    await setOnboardingStepCompleted('privacy');
     router.push('/onboarding/api-key');
   }, []);
 
