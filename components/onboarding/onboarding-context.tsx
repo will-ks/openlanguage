@@ -57,21 +57,31 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     async function loadDefaults() {
-      const [storedProvider, storedBaseUrl, storedModelId, storedNative, storedTarget, storedVoice] =
+      const [storedProvider, storedModelId, storedNative, storedTarget, storedVoice] =
         await Promise.all([
           getSelectedProvider(),
-          getBaseUrl(provider as Parameters<typeof getBaseUrl>[0]).catch(() => null),
           getDefaultModelId(),
           getNativeLanguage(),
           getTargetLanguage(),
           getTtsVoice(),
         ]);
+      const storedBaseUrl = await getBaseUrl(storedProvider).catch(() => null);
       setProvider(storedProvider);
-      if (storedBaseUrl) setBaseUrl(storedBaseUrl);
-      if (storedModelId) setDefaultModelId(storedModelId);
-      if (storedNative) setNativeLanguage(storedNative);
-      if (storedTarget) setTargetLanguage(storedTarget);
-      if (storedVoice) setTtsVoice(storedVoice);
+      if (storedBaseUrl) {
+        setBaseUrl(storedBaseUrl);
+      }
+      if (storedModelId) {
+        setDefaultModelId(storedModelId);
+      }
+      if (storedNative) {
+        setNativeLanguage(storedNative);
+      }
+      if (storedTarget) {
+        setTargetLanguage(storedTarget);
+      }
+      if (storedVoice) {
+        setTtsVoice(storedVoice);
+      }
     }
     void loadDefaults();
   }, []);
@@ -80,7 +90,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     <OnboardingContext.Provider
       value={{
         provider,
-        setProvider,
+        setProvider: (next) => {
+          if (next !== provider) {
+            setBaseUrl('');
+            setApiKey('');
+            setError(null);
+            setProvider(next);
+          }
+        },
         apiKey,
         setApiKey,
         baseUrl,

@@ -2,9 +2,9 @@ import {
   Button,
   HStack,
   Image,
+  LabeledContent,
   Picker,
   ProgressView,
-  LabeledContent,
   Section,
   SecureField,
   Spacer,
@@ -18,7 +18,7 @@ import { Alert } from 'react-native';
 import { success } from '@/constants/colors';
 import { deleteCachedModelsByProvider } from '@/db/queries';
 import type { ModelOption } from '@/lib/models';
-import { fetchAndCacheModels, getAllModels } from '@/lib/models';
+import { BASE_URL_HINT, fetchAndCacheModels, getAllModels, requiresBaseUrl } from '@/lib/models';
 import {
   ALL_PROVIDER_IDS,
   deleteApiKey,
@@ -84,7 +84,7 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
     }
     const url = (await getBaseUrl(selectedProvider)) ?? '';
     setSavedBaseUrl(url);
-    setBaseUrlInput('');
+    setBaseUrlInput(url);
     await loadConfiguredProviders();
   }, [selectedProvider, loadConfiguredProviders]);
 
@@ -123,6 +123,9 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
 
   const handleProviderChange = useCallback(
     async (newProvider: string) => {
+      setApiKeyInput('');
+      setBaseUrlInput('');
+      setSavedBaseUrl('');
       setProvider(newProvider);
       const pid = validateProviderId(newProvider);
       const apiKey = await getApiKey(pid);
@@ -147,11 +150,14 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
     if (!trimmed) {
       return;
     }
+    const baseUrl = (await getBaseUrl(selectedProvider))?.trim() || undefined;
+    if (requiresBaseUrl(selectedProvider) && !baseUrl) {
+      Alert.alert('Base URL required', BASE_URL_HINT);
+      return;
+    }
     await saveApiKey(selectedProvider, trimmed);
     setApiKeyInput('');
     await loadKeyStatus();
-
-    const baseUrl = (await getBaseUrl(selectedProvider)) || undefined;
     setModelsLoading(true);
     try {
       await fetchAndCacheModels(db, selectedProvider, trimmed, baseUrl);
@@ -204,7 +210,9 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
         title={`${PROVIDERS.find((p) => p.id === selectedProvider)?.label ?? ''} Configuration`}
         footer={
           <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
-            Your API key is stored securely in iOS Keychain
+            {requiresBaseUrl(selectedProvider)
+              ? BASE_URL_HINT
+              : 'Your API key is stored securely in iOS Keychain'}
           </Text>
         }
       >
@@ -220,6 +228,7 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
         ) : (
           <LabeledContent label="API Key">
             <SecureField
+              key={selectedProvider}
               placeholder={currentPlaceholder}
               onChangeText={setApiKeyInput}
               onSubmit={handleSave}
@@ -233,11 +242,17 @@ export function ProviderConfigSection({ onModelsUpdated }: ProviderConfigSection
             modifiers={[buttonStyle('borderedProminent')]}
           />
         )}
-        <LabeledContent label="Base URL">
+        <LabeledContent
+          label={requiresBaseUrl(selectedProvider) ? 'Base URL (required)' : 'Base URL'}
+        >
           <TextField
-            key={`baseurl-${selectedProvider}`}
+            key={`baseurl-${selectedProvider}-${savedBaseUrl}`}
             defaultValue={savedBaseUrl}
-            placeholder="https://api.example.com/v1 (optional)"
+            placeholder={
+              requiresBaseUrl(selectedProvider)
+                ? 'https://api.example.com/v1'
+                : 'https://api.example.com/v1 (optional)'
+            }
             onChangeText={setBaseUrlInput}
             onChangeFocus={(focused) => {
               if (!focused) {

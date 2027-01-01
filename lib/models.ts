@@ -82,6 +82,12 @@ const PROVIDER_DEFAULTS: Record<
   },
 };
 
+export function requiresBaseUrl(providerId: ProviderId): boolean {
+  return !PROVIDER_DEFAULTS[providerId].baseUrl;
+}
+
+export const BASE_URL_HINT = 'Enter the address before /models, e.g. https://api.example.com/v1.';
+
 interface RawModelResponse {
   id: string;
   name?: string;
@@ -99,7 +105,10 @@ async function fetchModelsFromApi(
   customBaseUrl?: string,
 ): Promise<ModelOption[]> {
   const config = PROVIDER_DEFAULTS[providerId];
-  const base = customBaseUrl || config.baseUrl;
+  const base = customBaseUrl?.trim() || config.baseUrl;
+  if (!base) {
+    throw new Error(BASE_URL_HINT);
+  }
   const url = `${base.replace(/\/+$/, '')}${config.modelsPath}`;
   const response = await expoFetch(url, {
     method: 'GET',
