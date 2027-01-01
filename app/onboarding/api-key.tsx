@@ -18,15 +18,20 @@ import {
   padding,
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
-import { useColorScheme } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
+import { useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/components/onboarding/onboarding-context';
 import { background, primary, resolveColor } from '@/constants/colors';
-import { fetchAndCacheModels } from '@/lib/models';
-import { saveApiKey, saveBaseUrl, setOnboardingStepCompleted, setSelectedProvider } from '@/lib/secure-storage';
+import { BASE_URL_HINT, fetchAndCacheModels, requiresBaseUrl } from '@/lib/models';
+import {
+  saveApiKey,
+  saveBaseUrl,
+  setOnboardingStepCompleted,
+  setSelectedProvider,
+} from '@/lib/secure-storage';
 import { validateProviderId } from '@/lib/validators';
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -40,7 +45,7 @@ export default function ApiKeyStep() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const colorSchemeResult = useColorScheme();
-    const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
+  const scheme = colorSchemeResult === 'dark' ? 'dark' : 'light';
   const {
     provider,
     apiKey,
@@ -57,9 +62,16 @@ export default function ApiKeyStep() {
 
   const selectedProvider = validateProviderId(provider);
 
+  const missingBaseUrl = requiresBaseUrl(selectedProvider) && !baseUrl.trim();
   const handleSave = useCallback(async () => {
     const trimmed = apiKey.trim();
     if (!trimmed) {
+      return;
+    }
+
+    const trimmedUrl = baseUrl.trim();
+    if (missingBaseUrl) {
+      setError(BASE_URL_HINT);
       return;
     }
 
@@ -68,7 +80,6 @@ export default function ApiKeyStep() {
     try {
       await saveApiKey(selectedProvider, trimmed);
       await setSelectedProvider(selectedProvider);
-      const trimmedUrl = baseUrl.trim();
       if (trimmedUrl) {
         await saveBaseUrl(selectedProvider, trimmedUrl);
       }
@@ -79,7 +90,7 @@ export default function ApiKeyStep() {
         trimmedUrl || undefined,
       );
       setModels(fetched);
-      if (fetched.length > 0 && fetched[0]) {
+      if (fetched[0]) {
         setDefaultModelId(fetched[0].id);
       }
       await setOnboardingStepCompleted('api-key');
@@ -89,10 +100,27 @@ export default function ApiKeyStep() {
     } finally {
       setIsLoading(false);
     }
-  }, [apiKey, baseUrl, selectedProvider, db, setIsLoading, setError, setModels, setDefaultModelId]);
+  }, [
+    apiKey,
+    baseUrl,
+    missingBaseUrl,
+    selectedProvider,
+    db,
+    setIsLoading,
+    setError,
+    setModels,
+    setDefaultModelId,
+  ]);
 
   return (
-    <Host style={{ flex: 1, backgroundColor: resolveColor(background, scheme), paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <Host
+      style={{
+        flex: 1,
+        backgroundColor: resolveColor(background, scheme),
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+      }}
+    >
       <VStack
         spacing={0}
         modifiers={[
@@ -126,7 +154,12 @@ export default function ApiKeyStep() {
               ]}
             />
             <TextField
-              placeholder="Custom Base URL (optional)"
+              defaultValue={baseUrl}
+              placeholder={
+                requiresBaseUrl(selectedProvider)
+                  ? 'Base URL (required)'
+                  : 'Custom Base URL (optional)'
+              }
               onChangeText={setBaseUrl}
               onSubmit={() => void handleSave()}
               modifiers={[
@@ -136,6 +169,11 @@ export default function ApiKeyStep() {
               keyboardType="url"
               autocorrection={false}
             />
+            {requiresBaseUrl(selectedProvider) && error !== BASE_URL_HINT && (
+              <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+                {BASE_URL_HINT}
+              </Text>
+            )}
             {error && (
               <Text modifiers={[foregroundStyle({ type: 'color', color: '#FF3B30' })]}>
                 {error}
